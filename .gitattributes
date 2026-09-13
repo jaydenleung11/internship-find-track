@@ -1,0 +1,44 @@
+# Line endings.
+#
+# Everything in this project is written by scripts that emit LF (build.py and the
+# tracker writers all open files with newline="\n"). Git's Windows default,
+# core.autocrlf=true, would check those files out as CRLF, and the next script
+# write would flip them back — producing whole-file diffs that hide the one row
+# that actually changed.
+#
+# Pinning to LF keeps the working tree and the index in agreement, so a tracker
+# diff shows the posting that moved and nothing else.
+
+* text=auto eol=lf
+
+# Explicit, so a new file type never inherits the wrong default.
+*.md    text eol=lf
+*.csv   text eol=lf
+*.py    text eol=lf
+*.json  text eol=lf
+*.js    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.txt   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# Windows-only helpers, if any are ever added, must keep CRLF or cmd.exe
+# mis-parses them. The scholarship project has a push.cmd for exactly this.
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Never line-ending-convert these. The scholarship project keeps .docx and .pdf
+# source documents alongside their extracted .md versions, and this project will
+# likely do the same with a resume.
+*.docx  binary
+*.pdf   binary
+*.xlsx  binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
