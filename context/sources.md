@@ -142,6 +142,13 @@ the contact detail, not the listing.
 **The route, therefore:** Jayden browses and applies himself with an account; the tracker logs
 what he finds as `source=Searchfunder`. Claude does not fetch the board on a schedule.
 
+**Update 2026-09-27.** Jayden registered with his Stern address (the only Searchfunder mail so far
+is an unfinished-registration link). The daily scan now reads Searchfunder notification emails in
+the Stern inbox — reading his own mail is permitted where fetching the site is not. Claude will not
+log in to Searchfunder (that means entering his password) and will not browse `/jobs` through a
+driven browser (the ToS clause on robots and data gathering covers exactly that). Listings he
+copies in by hand are logged as `source=Searchfunder`.
+
 **Scoring note:** ETA is deal sourcing and small-business acquisition, not capital markets or
 trading. Per brief v4 it is tagged `search-fund-eta` and **kept out of the core role-tier
 scoring** built for S&T, hedge funds, PE and IB, so it can be filtered in or out on its own.
