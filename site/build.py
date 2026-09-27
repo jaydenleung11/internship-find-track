@@ -382,23 +382,29 @@ PUBLIC_POSTING_FIELDS = (
     "id", "firm", "role", "program", "role_tier", "role_label", "firm_tier", "eligibility_class",
     "target_term", "location", "location_tier", "compensation", "work_mode", "opens", "deadline",
     "source", "link", "stage", "fit_score", "days_remaining", "deadline_bucket", "window",
-    "window_label", "long_shot", "reach", "hard_bar", "new_this_week", "domain", "first_seen",
+    "window_label", "long_shot", "reach", "new_this_week", "domain", "first_seen",
 )
 # Never public: his immigration status and pathway, his language ability, his
 # private notes and verification queue, and anything about named contacts.
 BANNED = ("notes", "verify", "checks", "work_auth_flag", "work_basis", "us_based",
-          "language_flag", "outreach_status", "linkedin_lookup")
+          "language_flag", "outreach_status", "linkedin_lookup", "hard_bar")
 
 
 def build_public(payload):
     pub = {
         "generated_at": payload["generated_at"], "today": payload["today"],
         "public": True,
-        "postings": [{k: p[k] for k in PUBLIC_POSTING_FIELDS if k in p} for p in payload["postings"]],
+        # Rows closed on a legal bar (citizenship, no F-1 support) are dropped entirely:
+        # which three firms are closed to him, and why, would let anyone infer his
+        # immigration status, which must never reach a public URL.
+        "postings": [{k: p[k] for k in PUBLIC_POSTING_FIELDS if k in p}
+                     for p in payload["postings"] if not p["hard_bar"]],
         "firms": [], "outreach": [], "actions": [],
         "meta": {k: v for k, v in payload["meta"].items() if k != "sources"},
     }
     for p in pub["postings"]:
+        if p.get("stage") == "Not Eligible":
+            sys.exit("error: public build leaked a hard-barred row: %s" % p["id"])
         leaked = [k for k in BANNED if k in p]
         if leaked:
             sys.exit("error: public build leaked %s on %s" % (leaked, p["id"]))
