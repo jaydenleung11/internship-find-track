@@ -83,9 +83,35 @@ say it is unconfirmed.
 
 **Permitted:**
 
-- **Gmail, read-only, via the Gmail connector.** Authorized for `jjleung8888@gmail.com`.
-  LinkedIn job alerts are there under the label "LinkedIn Job Alerts"
-  (`Label_241643436679852949`).
+- **Gmail, via the Multiple Email Accounts repo — connected 2026-09-27.** Jayden set up
+  per-account OAuth in `C:\Users\jayde\Desktop\Claude\Projects\Multiple Email Accounts`.
+  Use its `gmail.py` script, **not** the claude.ai Gmail connector, which only reaches
+  `jjleung8888@gmail.com` and skips that repo's identity check.
+
+  | Account | Address | Carries |
+  |---|---|---|
+  | `professional` | `jayden.leung.jl@gmail.com` | **LinkedIn job alerts** (50 alerts, 188 unique jobs in the 14 days to 27 Sep) |
+  | `stern` | `jal9756@stern.nyu.edu` | **Handshake** alerts, saved searches, recruiter messages. `jal9756@nyu.edu` forwards in |
+  | `main` | `jjleung8888@gmail.com` | Nothing job-related since 20 Jul 2026 — LinkedIn moved to `professional` |
+
+  Commands, run with that repo's venv and absolute paths:
+
+  ```
+  "<repo>/.venv/Scripts/python" "<repo>/shared-tools/email/gmail.py" whoami professional
+  "<repo>/.venv/Scripts/python" "<repo>/shared-tools/email/gmail.py" linkedin-jobs professional --days 7 --out <file>
+  "<repo>/.venv/Scripts/python" "<repo>/shared-tools/email/gmail.py" search stern "from:joinhandshake.com newer_than:7d" --max 100
+  "<repo>/.venv/Scripts/python" "<repo>/shared-tools/email/gmail.py" read stern <thread_id>
+  ```
+
+  **Read the `--out` file with a Windows path** (`C:/Users/...`), not `/c/Users/...` — Windows
+  Python cannot open the Git Bash form, and the pull looks like it failed when it did not.
+
+  **Handshake saved-search digests bundle 10 postings per email** and only the first appears in
+  the subject. Always `read` the digest; the subject line alone misses nine tenths of it.
+
+  **The tokens carry `gmail.modify`, which can send, archive and trash.** Use only `whoami`,
+  `search`, `read` and `linkedin-jobs`. Everything else in that script is off limits from this
+  project; that repo's own confirm-first rules apply on top.
 - **Firm career pages and their public ATS job boards** (Greenhouse, Lever, Ashby,
   SmartRecruiters, Workday tenants). This is the recommended primary source for postings —
   the freshman programs he qualifies for are mostly never syndicated to an aggregator.
@@ -125,7 +151,8 @@ can do that. Do not describe the personal account as technically read-only until
 Brief v3 grants a narrow send capability on the Stern account for approval-gated outreach.
 Three things block it, all of them Jayden's:
 
-1. `jal9756@stern.nyu.edu` has **no Gmail connection at all**, read or send.
+1. `jal9756@stern.nyu.edu` is now readable through the Multiple Email Accounts repo (2026-09-27).
+   That repo's token can technically send, but **this project never uses it to send**.
 2. Claude **cannot create, request, or narrow an OAuth scope**. Connector authorization is
    done by him in Claude's settings.
 3. The `jayden.leung@stern.nyu.edu` alias must already be verified under that account's
@@ -195,8 +222,9 @@ Do not mark it `Not Eligible`.
 
 ## TRACKER
 
-`tracker/internships.csv`, 25 columns. **The schema is awaiting sign-off** — see
-`tracker/SCHEMA-PROPOSAL.md`. Do not build the dashboard until Jayden approves it.
+`tracker/internships.csv`, 26 columns. Schema **approved 2026-09-12**, with amendments recorded in
+`tracker/SCHEMA-PROPOSAL.md`. As of 2026-09-27 it holds 49 rows, 30 of them from the first real
+LinkedIn and Handshake pull.
 
 Conventions: UTF-8, `\n` endings, header row always present, quote any field containing a
 comma, dates `YYYY-MM-DD` or one of the named keywords (`Rolling`, `Open`, `Unknown`, or
@@ -211,7 +239,8 @@ Back the CSV up to `.tracker-backups/` before any bulk rewrite.
 
 Do all of it in one pass, without being asked for each step:
 
-1. **Gmail scan.** Read new mail under the LinkedIn Job Alerts label since `last_checked`.
+1. **Gmail scan.** `linkedin-jobs professional` for LinkedIn, and `search` then `read` on `stern`
+   for Handshake, since the last scan date.
    Extract postings with an LLM reading the body, **not regex** — the markup changes without
    notice and a regex parser fails silently, returning zero postings in a way that looks
    exactly like a quiet week. One digest email carries 10–25 roles; one email is not one row.

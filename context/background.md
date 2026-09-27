@@ -22,7 +22,7 @@
 | Home | Markham, Ontario (Greater Toronto Area) |
 | US status | Not a US citizen or permanent resident — in the US on an F-1 student visa |
 | Languages | English (native) · Cantonese (heritage, household, **limited**) · Mandarin (eCompuChinese Level 8, **limited**) |
-| Contact | `jjleung8888@gmail.com` (personal, and the connected mailbox) · `jal9756@nyu.edu` (NYU) |
+| Contact | `jayden.leung.jl@gmail.com` (job search, LinkedIn alerts) · `jal9756@stern.nyu.edu` (Stern, Handshake; `jal9756@nyu.edu` forwards in) · `jjleung8888@gmail.com` (personal) |
 
 ### The eligibility test that actually decides things
 

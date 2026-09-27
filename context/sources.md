@@ -14,8 +14,9 @@
 
 | Source | Automated access allowed? | Status |
 |---|---|---|
-| Gmail — personal (`jjleung8888@gmail.com`) | **Yes** — Gmail API, read-only scope | **LIVE.** Connected and verified. 428 LinkedIn job alerts already labeled. |
-| Gmail — Stern (`jal9756@stern.nyu.edu`) | Yes in principle, read-only scope | **NOT CONNECTED.** See "The second account problem". `jal9756@nyu.edu` auto-forwards into this inbox, so this one connection covers both. |
+| Gmail — Professional (`jayden.leung.jl@gmail.com`) | **Yes** — via the Multiple Email Accounts repo | **LIVE 2026-09-27.** Carries the LinkedIn job alerts. |
+| Gmail — Stern (`jal9756@stern.nyu.edu`) | **Yes** — via the Multiple Email Accounts repo | **LIVE 2026-09-27.** Carries Handshake. NYU did not block the sign-in. |
+| Gmail — Main (`jjleung8888@gmail.com`) | Yes, claude.ai connector | No job mail since 20 Jul 2026. |
 | **Y Combinator** (company directory, Work at a Startup) | **No** | **RULED OUT.** Terms forbid data mining, robots and scraping outright. Verified 2026-09-12. |
 | **Wellfound** | **No** | **RULED OUT.** Terms forbid scraping and cap automated load below what a human browser produces. Verified 2026-09-12. |
 | LinkedIn (direct) | **No** | Ruled out at kickoff. No public job-reading API; scraping breaches terms. Reached via job-alert email instead. |
@@ -187,61 +188,19 @@ any aggregator. Record the endpoint in that file next to the firm.
 
 ---
 
-## The second account problem — Handshake mail is not reachable yet
+## The second account problem — resolved 2026-09-27
 
-Confirmed by inspection on 2026-09-11:
+Both job-search mailboxes are now readable, through per-account OAuth in the Multiple Email
+Accounts repo rather than through the claude.ai connector. The history that led here, kept
+because it explains the data:
 
-- The Gmail connector is authorized for **`jjleung8888@gmail.com`**. Not
-  `jayden.leung.jl@gmail.com`, which is the address the kickoff brief named. **Ask Jayden
-  whether that address exists at all** — LinkedIn's alerts are arriving at `jjleung8888`,
-  which is also his Claude account address.
-- **Address correction (brief v3, 2026-09-12).** The Handshake mailbox is
-  `jal9756@stern.nyu.edu`, and `jal9756@nyu.edu` auto-forwards into it. So **one connection
-  to the Stern address covers both** and there is no need to authorize two NYU accounts.
-  Neither is connected today.
-- LinkedIn job alerts are **present and working** in that account: 428 messages under a user
-  label "LinkedIn Job Alerts", currently fed by a single saved search on the phrase
-  *student intern*.
-- **Handshake mail is absent.** A search for Handshake senders across the whole mailbox
-  returns two false positives and no digests. Handshake mail is going to `jal9756@nyu.edu`
-  only.
-- A great deal of NYU mail *is* in the personal account, because NYU offices habitually
-  address both. That is incidental CC behaviour, not a forwarding rule, and it does not
-  cover Handshake.
-
-**One Gmail connector authorizes one account.** Reaching the NYU mailbox needs a second,
-separate authorization, and Jayden has to perform it — Claude cannot add a connector or
-complete an OAuth consent screen.
-
-### Path A (try first): connect the Stern account directly
-
-Jayden adds a second Gmail connector for `jal9756@stern.nyu.edu` in Claude's connector settings.
-NYU is Google Workspace, so an admin policy may refuse third-party OAuth apps outright. If
-the consent screen shows an admin block, Path A is closed — that is a tenant policy, and
-there is no student-side workaround.
-
-### Path B (documented fallback): forward Handshake mail to the personal account
-
-Jayden does this himself in Gmail settings on the Stern account: a filter on Handshake's
-sender domain with a forward action to `jjleung8888@gmail.com`, plus the one-time
-forwarding-address confirmation Google requires. **Claude must not create mail rules or
-forwarding on his behalf** — a standing rule that redirects mail is his to set.
-
-If Path B is the route taken, record it here with the date, because it changes how scan
-results read: a Handshake posting then arrives with a forwarded header, and the `source`
-column must still say `Handshake`, not `LinkedIn`.
-
-**Current state: neither path taken. Handshake coverage is zero.**
-
----
-
-## Tooling note (2026-09-12)
-
-The Firecrawl MCP connector in this environment exposes **search and research tools only** —
-`firecrawl_search`, `firecrawl_developer_search` and the `firecrawl_research_*` family. There is
-**no scrape or crawl tool**. Page reading is done with WebFetch, or with the in-app browser when a
-site renders through JavaScript or blocks plain fetchers. Several firm career sites 403 WebFetch
-and need the browser: Goldman Sachs and Wall Street Oasis both did.
+- The claude.ai Gmail connector only ever reached `jjleung8888@gmail.com`.
+- LinkedIn email to that address stopped entirely on 20 July 2026. It now goes to
+  `jayden.leung.jl@gmail.com`, which is why the brief always named that address. The 428 alerts
+  under the old "LinkedIn Job Alerts" label are historical only.
+- Handshake has always gone to the Stern mailbox. NYU's Workspace admin **did not** block the
+  third-party sign-in, which was the main risk in the plan.
+- No forwarding rule was needed and none exists as part of this project.
 
 ---
 
