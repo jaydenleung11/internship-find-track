@@ -23,3 +23,6 @@ __pycache__/
 Thumbs.db
 
 .playwright-mcp/
+
+# Personal Claude Code permission overrides
+.claude/settings.local.json
