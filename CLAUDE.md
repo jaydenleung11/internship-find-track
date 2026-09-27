@@ -351,9 +351,18 @@ Never rely on it.
 
 ## AUTOMATION
 
-Scheduled via the same mechanism as the scholarship project's `scholarship-daily-sync` task:
-a daily Gmail scan, a periodic firm-site scan, and a weekly digest of new and urgent items.
-**Not yet created** — set up after schema sign-off, so the scans write into a settled shape.
+**Daily scan: live since 2026-09-27.** Scheduled task `internship-daily-scan`, runs every day
+at about 07:30 local (jittered to 07:34), while the Claude desktop app is open; if the app is
+closed it runs on next launch. Its full prompt is
+`C:/Users/jayde/.claude/scheduled-tasks/internship-daily-scan/SKILL.md`.
+
+It reads LinkedIn (professional) and Handshake (stern) through the Multiple Email Accounts
+script, logs finance postings with the schema and scoring above, writes
+`tracker/last-scan.json`, rebuilds the dashboard, and commits locally. The dashboard's status
+strip reads `last-scan.json`, so a missed run is visible there.
+
+**Not scheduled yet:** the weekly firm job-board scan (the endpoints in
+`context/research/ats-endpoints.md`) and the weekly digest. Set those up only when Jayden asks.
 
 ---
 
