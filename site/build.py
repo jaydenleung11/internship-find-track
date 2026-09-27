@@ -36,6 +36,7 @@ TIERS_PATHS = [os.path.join(ROOT, "context", "firm-tiers.md"),
                os.path.join(ROOT, "context", "research", "tier-d-f-firms.md")]
 ATS_PATH = os.path.join(ROOT, "context", "research", "ats-endpoints.md")
 OUTREACH = os.path.join(ROOT, "outreach")
+LOGOS_PATH = os.path.join(SITE, "logos.json")
 
 TODAY = date.today()
 US_MARK = "[VERIFY WORK AUTH"
@@ -381,7 +382,7 @@ PUBLIC_POSTING_FIELDS = (
     "id", "firm", "role", "program", "role_tier", "role_label", "firm_tier", "eligibility_class",
     "target_term", "location", "location_tier", "compensation", "work_mode", "opens", "deadline",
     "source", "link", "stage", "fit_score", "days_remaining", "deadline_bucket", "window",
-    "window_label", "long_shot", "reach", "hard_bar", "new_this_week",
+    "window_label", "long_shot", "reach", "hard_bar", "new_this_week", "domain", "first_seen",
 )
 # Never public: his immigration status and pathway, his language ability, his
 # private notes and verification queue, and anything about named contacts.
@@ -412,6 +413,38 @@ def build_public(payload):
     print("built public/ — %d postings, no notes, no work-auth, no firms, no outreach" % len(pub["postings"]))
 
 
+def last_scan():
+    """When the scheduled daily scan last finished, written by the scan itself."""
+    path = os.path.join(ROOT, "tracker", "last-scan.json")
+    try:
+        return json.load(io.open(path, encoding="utf-8")).get("finished_at")
+    except (OSError, ValueError):
+        return None
+
+
+def load_logos():
+    """Firm -> website domain, for logos only. Missing firms get a lettered tile."""
+    if not os.path.exists(LOGOS_PATH):
+        return []
+    raw = json.load(io.open(LOGOS_PATH, encoding="utf-8"))
+    return [(k, norm(k), v) for k, v in raw.items() if not k.startswith("_")
+            and re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", v or "")]
+
+
+def domain_for(name, logos):
+    for k, key, dom in logos:  # exact name first, then the loose match
+        if k == name:
+            return dom
+    n = norm(name)
+    for k, key, dom in logos:
+        if key == n:
+            return dom
+    for k, key, dom in logos:
+        if same_firm(key, n):
+            return dom
+    return ""
+
+
 def main():
     public = "--public" in sys.argv[1:]
     if not os.path.exists(CSV_PATH):
@@ -427,6 +460,11 @@ def main():
                 f["postings"].append(p["id"])
                 p["firm_key"] = f["key"]
                 break
+    logos = load_logos()
+    for p in postings:
+        p["domain"] = domain_for(p["firm"], logos)
+    for f in firms.values():
+        f["domain"] = domain_for(f["name"], logos)
     outreach = load_outreach()
     actions = build_actions(postings, firms, outreach)
 
@@ -443,6 +481,7 @@ def main():
         "actions": actions,
         "meta": {
             "tracker_updated": mtime.isoformat(timespec="seconds"),
+            "last_scan": last_scan(),
             "total": len(postings), "live": len(live),
             "new_this_week": sum(p["new_this_week"] for p in postings),
             "due_7": sum(1 for p in live if p["days_remaining"] is not None and 0 <= p["days_remaining"] <= 7),

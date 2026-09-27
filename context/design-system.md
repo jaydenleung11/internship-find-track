@@ -113,7 +113,11 @@ definition inside a media query.
 
 ### Type scale
 
-System stack, no web fonts — it is a local tool and a font request is latency for nothing.
+**Inter**, loaded from Google Fonts at 400/500/600/700 — Jayden's call on 2026-09-27, to match
+searchfunder.com, which uses Inter with the Tailwind fallback stack. This overrides the original
+"no web fonts" rule. The fallback stack is system-ui, so the page reads correctly offline.
+Base size is 15px/1.5 (Searchfunder uses 16/24; one step smaller keeps the board dense).
+Buttons are weight 600 with 0.025em tracking, as Searchfunder's are.
 
 | Token | Size / weight | Use |
 |---|---|---|
@@ -173,6 +177,35 @@ as a disabled or greyed row. Only a hard legal bar greys a row, and it stays rea
 
 - No logos, brand marks, illustrations or icon sets lifted from the three sources.
 - No hero, no marketing copy, no scroll-triggered reveals.
-- No web fonts.
+- No second web font. Inter only.
 - No colour used decoratively that also carries state meaning.
 - No greying-out of rows he asked to keep visible.
+
+
+---
+
+## 6. Redesign, 2026-09-27 — motion, logos, and what was not adopted
+
+**Motion (motion.dev) 13.4.4**, loaded from jsDelivr as an optional enhancement. Used for: a
+short staggered entrance when a view renders, count-up on stat tiles, and the detail panel's
+slide-in. It is skipped entirely when `prefers-reduced-motion` is set or the CDN is unreachable,
+and nothing on the page depends on it. Typing in search never animates, because re-animating on
+every keystroke reads as flicker.
+
+**KokonutUI and bklit-ui were reviewed but not installed.** Both are React + Tailwind + shadcn
+registries; this dashboard is deliberately plain HTML with no build step, so their code cannot be
+dropped in. Their *patterns* were taken instead: hover lift and soft shadows on cards, pill
+segmented controls, a slide-over detail panel, count-up numbers. bklit is a chart library; the
+dashboard has no charts yet, so nothing from it applies today. If a chart is ever added, load the
+`dataviz` skill first.
+
+**Company logos** come from Google's favicon service, keyed by a hand-maintained
+`site/logos.json` firm-to-domain map. A firm missing from the map, or a logo that fails to load,
+shows a lettered tile instead. Logos sit on a light plate in both themes, because many favicons
+are dark marks that vanish on a dark ground. Four domains in the map are unverified guesses and
+are listed in that file's comment.
+
+**Usability changes:** a Top picks strip (closing soonest, then best fit), a Cards / List toggle
+for scanning many postings, a detail panel that opens from any card, row, timeline entry or
+Needs Me item, a fit meter replacing the bare score, `/` to search and `Esc` to close, and
+filters that collapse behind a toggle on narrow screens so results come first.

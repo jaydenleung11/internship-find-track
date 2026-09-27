@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Internship Find &amp; Track</title>
-<link rel="stylesheet" href="styles.css?v=20260927150843">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="styles.css?v=20260927151931">
 </head>
 <body>
 <div class="shell">
   <nav class="nav" aria-label="Views">
-    <div class="brand">Find &amp; Track<small>Finance internships · Jayden</small></div>
+    <div class="brand"><span class="brand-mark">FT</span><span><b>Find &amp; Track</b><small>Finance internships</small></span></div>
     <div class="nav-label">Postings</div>
     <a href="#board" data-view="board">Board <span class="count" data-count="board"></span></a>
     <a href="#timeline" data-view="timeline">Program timeline <span class="count" data-count="timeline"></span></a>
@@ -19,11 +23,18 @@
     <a href="#outreach" data-view="outreach" data-private>Drafts pipeline <span class="count" data-count="outreach"></span></a>
     <div class="nav-label" data-private>Me</div>
     <a href="#needs" data-view="needs" data-private>Needs me <span class="count" data-count="needs"></span></a>
-    <div class="theme"><button type="button" id="theme">Theme: auto</button></div>
+    <div class="theme">
+      <button type="button" id="theme">Theme: auto</button>
+      <span class="hint"><kbd>/</kbd> search · <kbd>Esc</kbd> close</span>
+    </div>
   </nav>
   <main id="main" tabindex="-1"></main>
 </div>
-<script src="data.js?v=20260927150843"></script>
-<script src="app.js?v=20260927150843"></script>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+<!-- Motion (motion.dev) is an optional enhancement: if the CDN is unreachable the page works unanimated. -->
+<script src="https://cdn.jsdelivr.net/npm/motion@13.4.4/dist/motion.js"></script>
+<script src="data.js?v=20260927151931"></script>
+<script src="app.js?v=20260927151931"></script>
 </body>
 </html>
