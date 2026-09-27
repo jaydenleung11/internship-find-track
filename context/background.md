@@ -131,8 +131,11 @@ multi-platform private asset manager / hedge fund with an Asia focus.
   and executives
 
 **Independent researcher — financial econometrics and machine learning** (Toronto,
-May–November 2025, seven months). Advised by an academic at the **London School of
+May–November 2026, seven months). Advised by an academic at the **London School of
 Economics**.
+`[VERIFY: dates changed from May–November 2025 to May–November 2026 at Jayden's instruction on
+2026-09-27. As written this ends after the February 2026 publication below and runs past today;
+confirm the correct months before any draft states them.]`
 - **Published:** *Curieux Academic Journal*, Issue 59, February 2026, p. 187
 - Correlation-regime analysis between the S&P 500 and NIFTY 500; Random Forest, XGBoost and
   multinomial logistic regression models to predict black-swan events
