@@ -426,7 +426,13 @@ a hosted copy: its own new Vercel project (never `scholarship-tracker-jayden`), 
 
 ## VERSION CONTROL — local only, and it must stay that way by default
 
-Initialised as a **local git repository on 2026-09-13 with no remote.** That is deliberate.
+Initialised as a local git repository on 2026-09-13. **On 2026-09-27, at Jayden's request, a
+private remote was added: `github.com/jaydenleung11/internship-find-track` (private).** It feeds a
+new Vercel project, `internship-find-track`, which builds only the stripped `--public` copy.
+Never make this repository public, and never point the scholarship Vercel project at it.
+
+Weekly digest: `python site/digest.py` (after `python site/build.py`) writes
+`digests/<date>.md`. Private — it quotes notes and verify items.
 
 **This repository must never be pushed to a public remote.** It contains:
 
