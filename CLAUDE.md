@@ -250,7 +250,7 @@ Do all of it in one pass, without being asked for each step:
 4. **Confirm the `[VERIFY]` deadlines.** Any row whose deadline is month-level text is a
    research task: open the firm's own careers page and replace it with a real date.
 5. **Check staleness.** Flag anything whose `last_checked` is more than 60 days old.
-6. **Rebuild the dashboard** (once it exists) as the last step. Never skip it.
+6. **Rebuild the dashboard** — `python site/build.py` — as the last step. Never skip it.
 7. **One summary:** what is new · what is urgent (inside 7 days) · what needs his manual
    input · what is blocked.
 
@@ -367,31 +367,51 @@ project's `context/` — read, never copied or modified.
 
 ---
 
-## DASHBOARD (not yet built)
+## DASHBOARD — built 2026-09-27
 
-**Read `context/design-notes.md` AND `context/design-system.md` first.** The first says what the
-dashboard shows; the second says how it looks — palette tokens, type scale, the eight shared
-components, per-view layout, and the overriding rule that **density beats marketing polish**,
-because this is a tool he opens daily rather than a product selling itself.
+```
+python site/build.py            # regenerate site/data.json + site/data.js
+python site/build.py --public   # stripped, audited copy in public/
+```
 
-`design-notes.md` carries the scraped competitor patterns and the four
-agreed adaptations: faceted sidebar with counts, an application-timeline view grouped by firm
-tier, ATS monitoring scoped to `firm-tiers.md`, and growth-signal flags with no contact database.
+Open `site/index.html` directly, or use the `internship-dashboard` entry in
+`.claude/launch.json` (serves `site/` on 127.0.0.1:8766). **Rebuild after every tracker change
+and as the last step of every scan.** `data.json`, `data.js` and `public/` are build output and
+gitignored — never hand-edit them.
 
-Planned to mirror the scholarship dashboard: `site/build.py` reads the CSV and writes
-`site/data.json` + `site/data.js`; a `--public` mode writes a stripped bundle to `public/`
-for Vercel. Four views: main (grouped by role tier), Cold Email Targets, Needs Me, and the
-7/3/1-day deadline countdown.
+Five views, built to `context/design-system.md`:
 
-**Privacy, mirroring the scholarship project exactly:** a `PUBLIC_INTERNSHIP_FIELDS`
-whitelist, plus an `audit_public()` that hard-fails the build if a banned field survives.
-Adding a column must not publish it. Held back from any hosted copy: `notes`, `verify`,
-`work_auth_flag`, `outreach_status`, and anything derived from his profile. **The
-work-authorization flag states his immigration status and must never reach a public URL.**
+| View | What it answers |
+|---|---|
+| Board | Every posting, scored, grouped by role tier. Faceted sidebar with counts, five quick chips, search, sort. |
+| Program timeline | Open / typically-opens / closed per program, grouped by firm tier, legend first. |
+| Cold email targets | All 200+ firms from `firm-tiers.md` and `research/tier-d-f-firms.md`, ranked by access. |
+| Drafts pipeline | `outreach/pending → approved → sent`, plus replied. Read-only by design. |
+| Needs me | Deadlines inside 7 days, sign-ups, drafts to approve, the ISSO check, firms to classify, verify items. |
 
-Deployment, when it happens, is **its own new Vercel project** — never the existing
-`scholarship-tracker-jayden` one — and is driven by git push, never by uploading files
-through the Vercel API.
+What the build reads, and the matching rules worth knowing before changing them:
+
+- **Firms** come from the markdown tables in the two tier files. Keep the `Firm | Access | …`
+  column shape or the parser skips the table.
+- **Public job boards** come from `research/ats-endpoints.md`, only rows tested `yes` with a JSON
+  endpoint. HTML-only and near-empty boards are deliberately not counted.
+- **Postings are matched to firms by name.** The normaliser keeps "group", "capital" and
+  "partners": dropping them once credited a Capital One posting to Group One Trading and a hedge
+  fund's posting to Capstone Partners. `build.py` is the place to add a manual alias if a real
+  match is missed.
+- **"Hiring now" is the only growth signal wired in** — a firm with a live tracker row. Funding
+  and expansion news are not collected yet.
+- Every string is escaped in the page and `</` is escaped in `data.js`, because tracker text
+  comes from emails.
+
+**Privacy, mirroring the scholarship project.** `PUBLIC_POSTING_FIELDS` in `build.py` is a
+whitelist; `BANNED` plus a text check hard-fail the public build if `notes`, `verify`, work
+authorization, language, outreach status, ISSO, OPT or F-1 text survives. The public copy carries
+postings only — no firm research, no outreach, no Needs Me. Adding a column never publishes it.
+
+**Not deployed.** Deployment needs a remote, and this repo is local-only by rule. If Jayden wants
+a hosted copy: its own new Vercel project (never `scholarship-tracker-jayden`), built from
+`python site/build.py --public`, from a **private** remote, and only after he confirms.
 
 ---
 
