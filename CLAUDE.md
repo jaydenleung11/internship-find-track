@@ -358,7 +358,8 @@ closed it runs on next launch. Its full prompt is
 
 It reads LinkedIn (professional) and Handshake (stern) through the Multiple Email Accounts
 script, logs finance postings with the schema and scoring above, writes
-`tracker/last-scan.json`, rebuilds the dashboard, and commits locally. The dashboard's status
+`tracker/last-scan.json`, rebuilds the dashboard, and commits — which auto-pushes to GitHub and
+redeploys the site. The dashboard's status
 strip reads `last-scan.json`, so a missed run is visible there.
 
 **Not scheduled yet:** the weekly firm job-board scan (the endpoints in
@@ -424,12 +425,20 @@ a hosted copy: its own new Vercel project (never `scholarship-tracker-jayden`), 
 
 ---
 
-## VERSION CONTROL — local only, and it must stay that way by default
+## VERSION CONTROL — private remote, auto-pushed, auto-deployed
 
 Initialised as a local git repository on 2026-09-13. **On 2026-09-27, at Jayden's request, a
 private remote was added: `github.com/jaydenleung11/internship-find-track` (private).** It feeds a
 new Vercel project, `internship-find-track`, which builds only the stripped `--public` copy.
 Never make this repository public, and never point the scholarship Vercel project at it.
+
+**Auto-deploy (2026-09-27, at Jayden's request).** `.git/hooks/post-commit` pushes every commit on
+`main` to GitHub in the background, and Vercel deploys each push. So **committing is deploying** —
+there is no separate push or deploy step. The hook logs each attempt to `.git/autopush.log`; after
+a commit, check the last line there, and if it says `PUSH FAILED`, run `git push origin main` and
+report it. The hook is not versioned (it lives in `.git/`), so a fresh clone does not auto-push.
+The live site sits behind Vercel Authentication for all deployments, and only the stripped
+`--public` build is ever served.
 
 Weekly digest: `python site/digest.py` (after `python site/build.py`) writes
 `digests/<date>.md`. Private — it quotes notes and verify items.
