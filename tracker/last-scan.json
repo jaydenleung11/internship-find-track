@@ -1,9 +1,9 @@
 {
- "finished_at": "2026-09-27T12:20:18-04:00",
- "linkedin_alerts": 11,
- "handshake_threads": 2,
- "added": 3,
+ "finished_at": "2026-10-01T08:05:00-04:00",
+ "linkedin_alerts": 22,
+ "handshake_threads": 11,
+ "added": 24,
  "updated": 1,
  "errors": [],
- "note": "Run manually in the main session; the scheduled run stalled on a permission prompt and was stopped."
+ "note": "Window 4 days (since 2026-09-27 12:20). 88 unique LinkedIn jobs, 0 unparsed. 9 Handshake threads read (7 job alerts, weekly round-up, Wasserman weekly); 2 skipped (profile-follower notice, Dow Jones FP&A). 7 Searchfunder emails: forum posts and a welcome email, no postings."
 }
