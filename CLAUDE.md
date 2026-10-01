@@ -389,15 +389,38 @@ Open `site/index.html` directly, or use the `internship-dashboard` entry in
 and as the last step of every scan.** `data.json`, `data.js` and `public/` are build output and
 gitignored — never hand-edit them.
 
-Five views, built to `context/design-system.md`:
+Six views, built to `context/design-system.md`:
 
 | View | What it answers |
 |---|---|
 | Board | Every posting, scored, grouped by role tier. Faceted sidebar with counts, five quick chips, search, sort. |
+| Calendar | Month grid or agenda of every confirmed deadline and opening date, coloured by priority, plus a 26-week deadline-load heatmap. Opens on next month in a month's last 5 days. |
 | Program timeline | Open / typically-opens / closed per program, grouped by firm tier, legend first. |
 | Cold email targets | All 200+ firms from `firm-tiers.md` and `research/tier-d-f-firms.md`, ranked by access. |
 | Drafts pipeline | `outreach/pending → approved → sent`, plus replied. Read-only by design. |
 | Needs me | Deadlines inside 7 days, sign-ups, drafts to approve, the ISSO check, firms to classify, verify items. |
+
+### Deadline notifications — added 2026-09-30, at Jayden's request
+
+Two milestones per confirmed (`YYYY-MM-DD`) deadline: **1 month** (within 30 days) and **1 week**
+(within 7). Rows at `Applied`, `Interview`, `Offer`, `Rejected` or `Not Eligible` are skipped. Three
+channels, because the dashboard alone only alerts while it is open:
+
+1. **In the dashboard:** a bell with an unread count, an Alerts panel, toasts for milestones not
+   yet shown, and opt-in desktop notifications. Read and shown state live in that browser's
+   localStorage. Desktop notifications need the local server or the hosted site, not `file://`.
+2. **Calendar file:** the build writes `site/deadlines.ics` (gitignored build output, also in the
+   public build), with VALARM reminders 30 and 7 days before each deadline and 1 day before each
+   opening date. It carries only firm, role, fit and link. Importing it is a one-time snapshot, so
+   re-import after big tracker changes; Google Calendar ignores file alarms and uses its own defaults.
+3. **Push:** the daily scan runs `python site/notify.py --mark` and sends its one-line message as a
+   push notification. `tracker/notified.json` records what was sent so each milestone fires once.
+
+**Priority**, used for calendar colours: High = fit 75+ or `freshman_eligible`; Medium = fit 60–74;
+Low = below 60. It is drawn in the accent at three strengths, never in the state colours.
+
+**Countdowns are computed in the browser** from each ISO deadline, so they stay right between
+rebuilds; `days_remaining` in `data.js` is only the build-time value.
 
 What the build reads, and the matching rules worth knowing before changing them:
 

@@ -15,6 +15,26 @@
   P.forEach(function (p) { byId[p.id] = p; });
   FIRMS.forEach(function (f) { firmByKey[f.key] = f; });
 
+  /* ---------- live dates ---------- */
+  // build.py computes days_remaining when it runs. Recompute against today so countdowns,
+  // alerts and the calendar stay right on days when nothing triggers a rebuild.
+  var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+  function isoDay(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "").trim());
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function dayDiff(d) { return Math.round((d - TODAY) / 864e5); }
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  P.forEach(function (p) {
+    var d = isoDay(p.deadline);
+    if (!d) return;
+    p.days_remaining = dayDiff(d);
+    if (p.days_remaining < 0) { p.window = "closed"; p.window_label = "Closed"; }
+  });
+  M.due_7 = P.filter(function (p) { return !p.hard_bar && p.days_remaining != null && p.days_remaining >= 0 && p.days_remaining <= 7; }).length;
+  // Stages where a deadline no longer needs chasing. Mirrors DONE_STAGES in build.py and notify.py.
+  var DONE = { Applied: 1, Interview: 1, Offer: 1, Rejected: 1, "Not Eligible": 1 };
+
   var MO = window.Motion || null;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var animOK = !!(MO && MO.animate && !reduce);
@@ -28,6 +48,11 @@
   function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function storeSet(k) { try { return JSON.parse(store(k) || "{}") || {}; } catch (e) { return {}; } }
+  function saveSet(k, o) { store(k, JSON.stringify(o)); }
+  function fmtDate(d, opts) { return d.toLocaleDateString(undefined, opts || { weekday: "short", month: "short", day: "numeric" }); }
+  var BELL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  var LENS = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   function initials(name) {
     var w = String(name || "?").replace(/\(.*?\)/g, "").split(/[\s&.\-]+/).filter(function (x) { return /^[A-Za-z0-9]/.test(x); });
     if (!w.length) return "?";
@@ -289,13 +314,14 @@
       [["fit", "Best fit"], ["deadline", "Deadline"], ["new", "Newest"], ["firm", "Firm A–Z"]].map(function (o) {
         return '<option value="' + o[0] + '"' + (state.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
       }).join("") + "</select>" +
-      '<span class="seg" role="group" aria-label="Layout"><button type="button" data-layout="cards" aria-pressed="' + (state.layout === "cards") +
+      '<span class="seg" data-seg="layout" role="group" aria-label="Layout"><button type="button" data-layout="cards" aria-pressed="' + (state.layout === "cards") +
       '">Cards</button><button type="button" data-layout="list" aria-pressed="' + (state.layout === "list") + '">List</button></span></div>' +
       '<p class="limits">' + plural(P.length, "posting") + " tracked · showing " + rows.length + " · " +
       plural(Object.keys(firms).length, "firm") + " · " + M.new_this_week + " added this week</p>" +
       (body || '<p class="empty">Nothing matches these filters.</p>') + "</div></div>";
 
     countUp(main);
+    segPills();
     if (anim) { enter(".tile, .pick", false); enter(".card, .lrow", anim === "fast"); }
 
     var fd = main.querySelector("details.facets");
@@ -470,6 +496,457 @@
     if (anim) enter(".col", false);
   }
 
+  /* ---------- priority ---------- */
+  // Calendar colour coding. High: a strong match (fit 75+) or a program stated open to his
+  // cohort, since those are the ones that cannot be missed. Medium: fit 60-74. Low: the rest.
+  var PRI_LABEL = { high: "High", med: "Medium", low: "Low" };
+  var PRI_RANK = { high: 0, med: 1, low: 2 };
+  function priority(p) {
+    if (p.fit_score >= 75 || p.eligibility_class === "freshman_eligible") return "high";
+    return p.fit_score >= 60 ? "med" : "low";
+  }
+  function dueText(p) {
+    var d = p.days_remaining;
+    return d === 0 ? "Due today" : d === 1 ? "Due tomorrow" : "Due in " + d + " days";
+  }
+
+  /* ---------- alerts: 1 month and 1 week out ---------- */
+  function milestones() {
+    return P.filter(function (p) {
+      return !p.hard_bar && !DONE[p.stage] && isoDay(p.deadline) && p.days_remaining >= 0 && p.days_remaining <= 30;
+    }).sort(function (a, b) { return a.days_remaining - b.days_remaining || b.fit_score - a.fit_score; })
+      .map(function (p) { var k = p.days_remaining <= 7 ? "week" : "month"; return { p: p, kind: k, key: p.id + "|" + k }; });
+  }
+  function unread() { var seen = storeSet("ift-seen"); return milestones().filter(function (m) { return !seen[m.key]; }); }
+  function markSeen(keys) {
+    var s = storeSet("ift-seen"), live = {};
+    keys.forEach(function (k) { s[k] = 1; });
+    milestones().forEach(function (m) { live[m.key] = 1; });
+    for (var k in s) if (!live[k]) delete s[k]; // forget milestones that have passed
+    saveSet("ift-seen", s);
+    refreshBell();
+  }
+  function refreshBell() {
+    var n = unread().length, el = document.getElementById("bell-n"), b = document.getElementById("bell");
+    if (el) { el.textContent = n; el.hidden = !n; }
+    if (b) b.setAttribute("aria-label", "Alerts" + (n ? ", " + n + " unread" : ""));
+  }
+  function deskState() {
+    if (!("Notification" in window)) return "unsupported";
+    if (!window.isSecureContext) return "insecure";
+    if (Notification.permission === "denied") return "denied";
+    return Notification.permission === "granted" && store("ift-desk") === "on" ? "on" : "off";
+  }
+  function alertRow(m, seen) {
+    var p = m.p;
+    return '<div class="alert' + (seen[m.key] ? "" : " unread") + '" data-alert="' + esc(m.key) + '" data-open="' + esc(p.id) + '" tabindex="0">' +
+      logo(p.domain, p.firm, "sm") + '<div class="t"><b>' + esc(p.firm) + "</b><span>" + esc(p.role) + "</span></div>" +
+      '<div class="r">' + deadlineBadge(p) + '<span class="dim">' + esc(fmtDate(isoDay(p.deadline))) + "</span></div></div>";
+  }
+  function alertsDrawer() {
+    var ms = milestones(), seen = storeSet("ift-seen");
+    function sec(kind, title, none) {
+      var g = ms.filter(function (m) { return m.kind === kind; });
+      return '<div class="alert-sec"><h3>' + title + " · " + g.length + "</h3>" +
+        (g.length ? g.map(function (m) { return alertRow(m, seen); }).join("") : '<p class="empty">' + none + "</p>") + "</div>";
+    }
+    var desk = {
+      on: '<button type="button" class="btn" data-act="desk-off">Desktop alerts on · turn off</button>',
+      off: '<button type="button" class="btn" data-act="desk-on">Turn on desktop alerts</button>',
+      denied: '<span class="dim">Desktop alerts are blocked in this browser\'s site settings.</span>',
+      insecure: '<span class="dim">Desktop alerts need the local server or the hosted site, not the file opened from disk.</span>',
+      unsupported: '<span class="dim">This browser has no desktop notifications.</span>',
+    }[deskState()];
+    openDrawer('<div class="dh"><span class="logo lg bell-tile" aria-hidden="true">' + BELL + '</span><div><h2 id="drawer-title">Alerts</h2>' +
+      "<p>Deadlines one month and one week out.</p></div>" +
+      '<button type="button" class="x" aria-label="Close">×</button></div><div class="db">' +
+      '<div class="alert-tools">' + (unread().length ? '<button type="button" class="btn primary" data-act="mark-read">Mark all read</button>' : "") +
+      desk + '<a class="btn" href="deadlines.ics" download="internship-deadlines.ics" data-stop>Add all to my calendar (.ics)</a></div>' +
+      sec("week", "Due within a week", "Nothing due in the next 7 days.") +
+      sec("month", "Due within a month", "Nothing else due in the next 30 days.") +
+      '<p class="note">Alerts here and on the desktop appear only while the dashboard is open. For reminders when it is closed, import the .ics ' +
+      "file into your calendar: every deadline carries reminders 30 and 7 days before. The daily scan also sends a push notification " +
+      "when a deadline crosses either mark.</p></div>");
+  }
+  function deskFire() {
+    if (deskState() !== "on") return;
+    var sent = storeSet("ift-desk-sent"), fresh = unread().filter(function (m) { return !sent[m.key]; });
+    if (!fresh.length) return;
+    var show = fresh.length > 3 ? fresh.slice(0, 2) : fresh;
+    show.forEach(function (m) {
+      try {
+        var n = new Notification(dueText(m.p) + " · " + m.p.firm, { body: m.p.role, tag: m.key });
+        n.onclick = function () { window.focus(); markSeen([m.key]); postingDrawer(m.p); n.close(); };
+      } catch (e) { /* some browsers only allow notifications from a service worker */ }
+    });
+    if (fresh.length > show.length) {
+      try {
+        var more = new Notification(plural(fresh.length - show.length, "more deadline") + " coming up", { body: "Open Alerts in the dashboard to see them all.", tag: "ift-more" });
+        more.onclick = function () { window.focus(); alertsDrawer(); more.close(); };
+      } catch (e) { /* as above */ }
+    }
+    fresh.forEach(function (m) { sent[m.key] = 1; });
+    saveSet("ift-desk-sent", sent);
+  }
+
+  /* ---------- toasts ---------- */
+  var toastBox = document.createElement("div");
+  toastBox.className = "toasts";
+  toastBox.setAttribute("role", "region");
+  toastBox.setAttribute("aria-label", "Deadline alerts");
+  toastBox.setAttribute("aria-live", "polite");
+  document.body.appendChild(toastBox);
+  function toast(html, onOpen) {
+    var t = document.createElement("div"), timer = null, gone = false;
+    t.className = "toast";
+    t.innerHTML = '<div class="tb">' + html + '</div><button type="button" class="tx" aria-label="Dismiss">×</button>';
+    toastBox.appendChild(t);
+    function close() {
+      if (gone) return;
+      gone = true; clearTimeout(timer);
+      var done = function () { t.remove(); };
+      if (animOK) MO.animate(t, { opacity: 0, x: 28 }, { duration: 0.2, ease: [0.4, 0, 1, 1] }).then(done); else done();
+    }
+    function arm() { clearTimeout(timer); timer = setTimeout(close, 9000); }
+    t.addEventListener("mouseenter", function () { clearTimeout(timer); });
+    t.addEventListener("mouseleave", arm);
+    t.addEventListener("click", function (e) { if (!e.target.closest(".tx") && onOpen) onOpen(); close(); });
+    if (animOK) MO.animate(t, { opacity: [0, 1], y: [-12, 0], scale: [0.96, 1] }, { type: "spring", bounce: 0.25, duration: 0.5 });
+    arm();
+  }
+  function toastsOnLoad() {
+    var done = storeSet("ift-toasted"), fresh = unread().filter(function (m) { return !done[m.key]; });
+    if (!fresh.length) return;
+    var show = fresh.slice(0, fresh.length > 3 ? 2 : 3);
+    show.forEach(function (m, i) {
+      setTimeout(function () {
+        toast(logo(m.p.domain, m.p.firm, "sm") + '<div><b class="' + (m.kind === "week" ? "soon" : "") + '">' + esc(dueText(m.p)) + "</b> · " + esc(m.p.firm) +
+          "<span>" + esc(m.p.role) + "</span></div>", function () { markSeen([m.key]); postingDrawer(m.p); });
+      }, 600 + i * 200);
+    });
+    if (fresh.length > show.length) {
+      setTimeout(function () {
+        toast('<span class="logo sm bell-tile" aria-hidden="true">' + BELL + "</span><div><b>" + plural(fresh.length - show.length, "more deadline") +
+          " coming up</b><span>Open Alerts to see them all</span></div>", alertsDrawer);
+      }, 600 + show.length * 200);
+    }
+    fresh.forEach(function (m) { done[m.key] = 1; });
+    saveSet("ift-toasted", done);
+  }
+
+  /* ---------- sliding segmented control (pattern from KokonutUI's smooth-tab) ---------- */
+  var segPos = {};
+  function segPills() {
+    main.querySelectorAll(".seg[data-seg]").forEach(function (seg) {
+      var on = seg.querySelector('button[aria-pressed="true"]');
+      if (!on) return;
+      var pill = seg.querySelector(".seg-pill");
+      if (!pill) { pill = document.createElement("i"); pill.className = "seg-pill"; pill.setAttribute("aria-hidden", "true"); seg.insertBefore(pill, seg.firstChild); }
+      var id = seg.getAttribute("data-seg"), to = { x: on.offsetLeft, w: on.offsetWidth }, from = segPos[id] || to;
+      pill.style.transition = "none";
+      pill.style.transform = "translateX(" + from.x + "px)"; pill.style.width = from.w + "px";
+      void pill.offsetWidth; // commit the old position so the move below animates
+      pill.style.transition = "";
+      pill.style.transform = "translateX(" + to.x + "px)"; pill.style.width = to.w + "px";
+      segPos[id] = to;
+    });
+  }
+
+  /* ---------- CALENDAR ---------- */
+  // In the last few days of a month the useful dates are mostly next month, so open there.
+  var calStart = new Date(TODAY.getFullYear(), TODAY.getMonth() + (new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate() - TODAY.getDate() < 6 ? 1 : 0), 1);
+  var cal = { y: calStart.getFullYear(), m: calStart.getMonth(), mode: store("ift-cal") === "agenda" ? "agenda" : "month",
+              pri: { high: true, med: true, low: true }, opens: true };
+  function calEvents(all) {
+    var ev = [];
+    P.forEach(function (p) {
+      var pr = priority(p);
+      if (p.hard_bar || (!all && !cal.pri[pr])) return;
+      var d = isoDay(p.deadline), o = isoDay(p.opens);
+      if (d) ev.push({ d: d, key: ymd(d), type: "due", p: p, pri: pr });
+      if (o && (all || cal.opens)) ev.push({ d: o, key: ymd(o), type: "opens", p: p, pri: pr });
+    });
+    return ev.sort(function (a, b) {
+      return a.d - b.d || (a.type === b.type ? 0 : a.type === "due" ? -1 : 1) || PRI_RANK[a.pri] - PRI_RANK[b.pri] || b.p.fit_score - a.p.fit_score;
+    });
+  }
+  function isUrgent(e) { return e.type === "due" && e.p.days_remaining != null && e.p.days_remaining >= 0 && e.p.days_remaining <= 7; }
+  function pill(e) {
+    return '<button type="button" class="ev pri-' + e.pri + (e.type === "opens" ? " opens" : "") + (isUrgent(e) ? " urgent" : "") +
+      (dayDiff(e.d) < 0 ? " past" : "") + '" data-open="' + esc(e.p.id) + '" title="' +
+      esc((e.type === "opens" ? "Opens: " : "Due: ") + e.p.firm + " — " + e.p.role + " · " + PRI_LABEL[e.pri] + " priority") + '"><i></i>' +
+      (e.type === "opens" ? "Opens · " : "") + esc(e.p.firm) + "</button>";
+  }
+  function byDay(ev, dueOnly) {
+    var o = {};
+    ev.forEach(function (e) { if (!dueOnly || e.type === "due") (o[e.key] = o[e.key] || []).push(e); });
+    return o;
+  }
+
+  // Deadline load over the next 26 weeks: a heatmap in the manner of bklit-ui's, built in plain HTML.
+  var WEIGHT = { high: 3, med: 2, low: 1 };
+  function heatmap(ev) {
+    var start = new Date(TODAY); start.setDate(start.getDate() - start.getDay());
+    var days = byDay(ev, true), cells = "", labels = "", today = ymd(TODAY), marks = [], lastM = -1;
+    ["", "Mon", "", "Wed", "", "Fri", ""].forEach(function (t, r) {
+      labels += '<span class="hl" style="grid-column:1;grid-row:' + (r + 2) + '">' + t + "</span>";
+    });
+    for (var c = 0; c < 26; c++) {
+      var s = new Date(start); s.setDate(start.getDate() + c * 7);
+      if (s.getMonth() !== lastM) { marks.push({ w: c, d: s }); lastM = s.getMonth(); }
+    }
+    // A month label needs three columns of room; drop one that the next label would overlap.
+    marks.filter(function (m, i) { return (!marks[i + 1] || marks[i + 1].w - m.w >= 3) && m.w < 24; }).forEach(function (m) {
+      labels += '<span class="hm" style="grid-column:' + (m.w + 2) + ' / span 3;grid-row:1">' + esc(fmtDate(m.d, { month: "short" })) + "</span>";
+    });
+    for (var w = 0; w < 26; w++) {
+      for (var r = 0; r < 7; r++) {
+        var d = new Date(start); d.setDate(start.getDate() + w * 7 + r);
+        var k = ymd(d), list = days[k] || [], score = 0;
+        list.forEach(function (e) { score += WEIGHT[e.pri]; });
+        var lvl = !score ? 0 : score <= 1 ? 1 : score <= 3 ? 2 : score <= 5 ? 3 : 4;
+        var tip = fmtDate(d, { weekday: "short", month: "short", day: "numeric" }) + " — " +
+          (list.length ? plural(list.length, "deadline") + ": " + list.map(function (e) { return e.p.firm; }).join(", ") : "no deadlines");
+        cells += '<button type="button" class="hc l' + lvl + (dayDiff(d) < 0 ? " pre" : "") + (k === today ? " now" : "") +
+          '" style="grid-column:' + (w + 2) + ";grid-row:" + (r + 2) + '" data-day="' + k + '" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '"' +
+          (list.length ? "" : ' tabindex="-1"') + "></button>";
+      }
+    }
+    return '<div class="heat-scroll"><div class="heat">' + labels + cells + "</div></div>" +
+      '<div class="heat-legend"><span>Less</span><i class="hc l0"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i><span>More</span>' +
+      '<span class="heat-note">Shade weighs each deadline by priority. Click a day to see it.</span></div>';
+  }
+  function monthGrid(ev) {
+    var first = new Date(cal.y, cal.m, 1), start = new Date(first); start.setDate(1 - first.getDay());
+    var dim = new Date(cal.y, cal.m + 1, 0).getDate(), weeks = Math.ceil((first.getDay() + dim) / 7);
+    var days = byDay(ev), today = ymd(TODAY), html = "";
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(function (w) { html += '<div class="wd">' + w + "</div>"; });
+    for (var i = 0; i < weeks * 7; i++) {
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      var k = ymd(d), list = days[k] || [];
+      html += '<div class="day' + (d.getMonth() !== cal.m ? " out" : "") + (k === today ? " today" : "") + (dayDiff(d) < 0 ? " past" : "") +
+        (list.some(isUrgent) ? " hot" : "") + '"><button type="button" class="dn" data-day="' + k + '" aria-label="' +
+        esc(fmtDate(d, { weekday: "long", month: "long", day: "numeric" }) + (list.length ? ", " + plural(list.length, "item") : "")) + '">' + d.getDate() + "</button>" +
+        list.slice(0, 3).map(pill).join("") +
+        (list.length > 3 ? '<button type="button" class="more-ev" data-day="' + k + '">+' + (list.length - 3) + " more</button>" : "") + "</div>";
+    }
+    return '<div class="mgrid" id="mgrid">' + html + "</div>";
+  }
+  function agendaRow(e) {
+    return '<div class="arow" data-open="' + esc(e.p.id) + '" tabindex="0"><div class="dateblk"><b>' + e.d.getDate() + "</b><span>" +
+      esc(fmtDate(e.d, { weekday: "short" })) + '</span></div><i class="pri-dot pri-' + e.pri + '" title="' + PRI_LABEL[e.pri] + ' priority"></i>' +
+      logo(e.p.domain, e.p.firm, "sm") + '<div class="t"><b>' + esc(e.p.firm) + "</b><span>" + esc(e.p.role) + '</span></div><div class="r">' +
+      (e.type === "due" ? deadlineBadge(e.p) : '<span class="badge accent">Opens</span>') + '<span class="dim">' + e.p.fit_score + " fit</span></div></div>";
+  }
+  function agenda(ev) {
+    var up = ev.filter(function (e) { return dayDiff(e.d) >= 0; });
+    if (!up.length) return '<p class="empty">Nothing dated ahead with these filters.</p>';
+    var weekStart = function (d) { var s = new Date(d); s.setDate(d.getDate() - d.getDay()); return s; };
+    var thisWeek = weekStart(TODAY), groups = [], last = null;
+    up.forEach(function (e) {
+      var ws = weekStart(e.d), wk = Math.round((ws - thisWeek) / 6048e5), key = ymd(ws);
+      if (!last || last.key !== key) {
+        last = { key: key, label: wk === 0 ? "This week" : wk === 1 ? "Next week" : "Week of " + fmtDate(ws, { month: "short", day: "numeric" }), items: [] };
+        groups.push(last);
+      }
+      last.items.push(e);
+    });
+    return groups.map(function (g) {
+      return '<section class="ag"><h2>' + esc(g.label) + '<span class="n">' + g.items.length + "</span></h2>" + g.items.map(agendaRow).join("") + "</section>";
+    }).join("");
+  }
+  function dayDrawer(key) {
+    var d = isoDay(key), list = byDay(calEvents(true))[key] || [];
+    openDrawer('<div class="dh"><span class="logo lg date-tile" aria-hidden="true"><b>' + d.getDate() + "</b><small>" + esc(fmtDate(d, { month: "short" })) +
+      '</small></span><div><h2 id="drawer-title">' + esc(fmtDate(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" })) + "</h2><p>" +
+      (list.length ? plural(list.length, "item") : "Nothing dated this day") + '</p></div><button type="button" class="x" aria-label="Close">×</button></div>' +
+      '<div class="db">' + (list.length ? '<div class="agenda">' + list.map(agendaRow).join("") + "</div>" : '<p class="empty">No deadlines or opening dates.</p>') + "</div>");
+  }
+
+  function viewCalendar(anim, dir) {
+    var ev = calEvents(), all = calEvents(true);
+    var label = new Date(cal.y, cal.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    var month30 = all.filter(function (e) { return e.type === "due" && e.p.days_remaining >= 0 && e.p.days_remaining <= 30; }).length;
+    var undated = P.filter(function (p) { return !p.hard_bar && !isoDay(p.deadline) && !isoDay(p.opens); }).length;
+    var counts = { high: 0, med: 0, low: 0 };
+    all.forEach(function (e) { if (e.type === "due" && dayDiff(e.d) >= 0) counts[e.pri]++; });
+    function priChip(k) {
+      return '<button type="button" class="chip pri-chip pri-' + k + '" data-pri="' + k + '" aria-pressed="' + cal.pri[k] + '"><i></i>' + PRI_LABEL[k] +
+        '<span class="n">' + counts[k] + "</span></button>";
+    }
+    main.innerHTML = '<div class="view-head"><h1>Calendar</h1><p>Every confirmed deadline and opening date, coloured by priority.</p></div>' + fresh() +
+      '<section class="heat-wrap"><div class="strip-head"><h2>Deadline load</h2><span>Next 26 weeks · ' + plural(month30, "deadline") +
+      " in the next 30 days</span></div>" + heatmap(all) + "</section>" +
+      '<div class="toolbar cal-bar">' +
+      '<span class="seg" data-seg="cal-mode" role="group" aria-label="Calendar layout"><button type="button" data-cal-mode="month" aria-pressed="' +
+      (cal.mode === "month") + '">Month</button><button type="button" data-cal-mode="agenda" aria-pressed="' + (cal.mode === "agenda") + '">Agenda</button></span>' +
+      (cal.mode === "month" ? '<span class="month-nav"><button type="button" class="btn icon" data-cal-step="-1" aria-label="Previous month">‹</button>' +
+        '<b class="month-label">' + esc(label) + '</b><button type="button" class="btn icon" data-cal-step="1" aria-label="Next month">›</button>' +
+        '<button type="button" class="btn" data-cal-step="0">Today</button></span>' : "") +
+      '<span class="chips">' + priChip("high") + priChip("med") + priChip("low") +
+      '<button type="button" class="chip" data-opens aria-pressed="' + cal.opens + '">Opening dates</button></span>' +
+      '<a class="btn ics" href="deadlines.ics" download="internship-deadlines.ics">Add to my calendar (.ics)</a></div>' +
+      '<p class="limits"><b>High</b> = fit 75+ or open to your class year · <b>Medium</b> = fit 60–74 · <b>Low</b> = below 60. ' +
+      "An amber ring means due within 7 days; a dashed outline is an opening date." +
+      (undated ? " " + plural(undated, "program") + ' with no confirmed dates sit in the <a href="#timeline">Program timeline</a>.' : "") + "</p>" +
+      (cal.mode === "month" ? monthGrid(ev) : '<div class="agenda">' + agenda(ev) + "</div>");
+
+    segPills();
+    if (anim) { enter(".heat-wrap", false); enter(cal.mode === "month" ? ".day" : ".arow", anim === "fast"); }
+    if (animOK) {
+      var cellsIn = main.querySelectorAll(".heat .hc");
+      if (anim === true) MO.animate(cellsIn, { opacity: [0, 1], scale: [0.6, 1] }, { duration: 0.3, delay: MO.stagger(0.003), ease: [0.2, 0.7, 0.2, 1] });
+      if (dir) MO.animate("#mgrid", { opacity: [0, 1], x: [dir * 28, 0] }, { duration: 0.4, ease: [0.32, 0.72, 0, 1] });
+    }
+
+    main.querySelectorAll("[data-cal-mode]").forEach(function (b) {
+      b.addEventListener("click", function () { cal.mode = b.getAttribute("data-cal-mode"); store("ift-cal", cal.mode); viewCalendar("fast"); });
+    });
+    main.querySelectorAll("[data-cal-step]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var s = +b.getAttribute("data-cal-step");
+        if (!s) { cal.y = TODAY.getFullYear(); cal.m = TODAY.getMonth(); } else { var n = new Date(cal.y, cal.m + s, 1); cal.y = n.getFullYear(); cal.m = n.getMonth(); }
+        viewCalendar(false, s || 0);
+      });
+    });
+    main.querySelectorAll("[data-pri]").forEach(function (b) {
+      b.addEventListener("click", function () { var k = b.getAttribute("data-pri"); cal.pri[k] = !cal.pri[k]; viewCalendar(false); });
+    });
+    var ob = main.querySelector("[data-opens]");
+    if (ob) ob.addEventListener("click", function () { cal.opens = !cal.opens; viewCalendar(false); });
+    heatTips();
+  }
+  // One floating tooltip for the heatmap, positioned on the hovered or focused cell.
+  var tipEl = null;
+  function heatTips() {
+    var heat = main.querySelector(".heat");
+    if (!heat) return;
+    if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "tip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl); }
+    function show(e) {
+      var c = e.target.closest(".hc"); if (!c) return;
+      var r = c.getBoundingClientRect();
+      tipEl.textContent = c.getAttribute("data-tip");
+      tipEl.style.display = "block";
+      var w = tipEl.offsetWidth;
+      tipEl.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+      tipEl.style.top = (r.top - tipEl.offsetHeight - 8) + "px";
+    }
+    function hide() { tipEl.style.display = "none"; }
+    heat.addEventListener("mouseover", show);
+    heat.addEventListener("focusin", show);
+    heat.addEventListener("mouseleave", hide);
+    heat.addEventListener("focusout", hide);
+  }
+
+  /* ---------- command palette (pattern from KokonutUI's action-search-bar) ---------- */
+  var pal = null, palSel = 0, palItems = [];
+  function palCommands() {
+    var c = [];
+    [["board", "Board"], ["calendar", "Calendar"], ["timeline", "Program timeline"], ["targets", "Cold email targets"],
+     ["outreach", "Drafts pipeline"], ["needs", "Needs me"]].forEach(function (v) {
+      if (VIEWS[v[0]]) c.push({ group: "Go to", label: v[1], run: function () { location.hash = "#" + v[0]; } });
+    });
+    var u = unread().length;
+    c.push({ group: "Actions", label: "Open alerts", hint: u ? u + " unread" : "", run: alertsDrawer });
+    c.push({ group: "Actions", label: "Add all deadlines to my calendar (.ics)", run: function () {
+      var a = document.createElement("a"); a.href = "deadlines.ics"; a.download = "internship-deadlines.ics"; document.body.appendChild(a); a.click(); a.remove();
+    } });
+    c.push({ group: "Actions", label: "Switch theme", run: function () { themeBtn.click(); } });
+    return c;
+  }
+  function palPosting(p) {
+    return { group: "", label: p.firm, sub: p.role, p: p, run: function () { postingDrawer(p); } };
+  }
+  function palFilter(q) {
+    var toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+    var hit = function (s) { s = s.toLowerCase(); return toks.every(function (t) { return s.indexOf(t) >= 0; }); };
+    var cmds = palCommands().filter(function (c) { return !toks.length || hit(c.label); });
+    var posts;
+    if (toks.length) {
+      posts = P.filter(function (p) { return hit(p.firm + " " + p.role + " " + (p.program || "") + " " + p.location); })
+        .sort(function (a, b) { return (a.hard_bar ? 1 : 0) - (b.hard_bar ? 1 : 0) || b.fit_score - a.fit_score; }).slice(0, 8)
+        .map(function (p) { var it = palPosting(p); it.group = "Postings"; return it; });
+    } else {
+      posts = P.filter(function (p) { return !p.hard_bar && p.days_remaining != null && p.days_remaining >= 0; })
+        .sort(function (a, b) { return a.days_remaining - b.days_remaining; }).slice(0, 5)
+        .map(function (p) { var it = palPosting(p); it.group = "Coming up"; return it; });
+    }
+    return toks.length ? posts.concat(cmds) : cmds.concat(posts);
+  }
+  function palRender() {
+    var list = pal.querySelector(".pal-list"), q = pal.querySelector("input").value;
+    var before = list.offsetHeight;
+    palItems = palFilter(q);
+    palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+    var html = "", group = null;
+    palItems.forEach(function (it, i) {
+      if (it.group !== group) { group = it.group; html += '<div class="pal-g">' + esc(group) + "</div>"; }
+      html += '<div class="pal-item' + (i === palSel ? " on" : "") + '" role="option" id="pal-' + i + '" aria-selected="' + (i === palSel) + '" data-i="' + i + '">' +
+        (it.p ? logo(it.p.domain, it.p.firm, "sm") : '<span class="pal-ico" aria-hidden="true">' + (group === "Go to" ? "→" : "⚡") + "</span>") +
+        '<span class="pl"><b>' + esc(it.label) + "</b>" + (it.sub ? "<span>" + esc(it.sub) + "</span>" : "") + "</span>" +
+        (it.p ? deadlineBadge(it.p) : it.hint ? '<span class="badge accent">' + esc(it.hint) + "</span>" : "") + "</div>";
+    });
+    list.innerHTML = html || '<p class="empty">No matches for “' + esc(q) + '”.</p>';
+    pal.querySelector("input").setAttribute("aria-activedescendant", palItems.length ? "pal-" + palSel : "");
+    if (animOK) {
+      var after = list.scrollHeight > 380 ? 380 : list.scrollHeight;
+      if (before && before !== after) MO.animate(list, { height: [before + "px", after + "px"] }, { duration: 0.22, ease: [0.32, 0.72, 0, 1] }).then(function () { list.style.height = ""; });
+    }
+  }
+  function palMove(n) {
+    if (!palItems.length) return;
+    palSel = (palSel + n + palItems.length) % palItems.length;
+    pal.querySelectorAll(".pal-item").forEach(function (el) {
+      var on = +el.getAttribute("data-i") === palSel;
+      el.classList.toggle("on", on); el.setAttribute("aria-selected", on);
+      if (on) el.scrollIntoView({ block: "nearest" });
+    });
+    pal.querySelector("input").setAttribute("aria-activedescendant", "pal-" + palSel);
+  }
+  function palRun(i) { var it = palItems[i]; palClose(); if (it) it.run(); }
+  function palOpen() {
+    if (!pal) {
+      pal = document.createElement("div");
+      pal.className = "pal-wrap";
+      pal.innerHTML = '<div class="pal-scrim" data-pal-close></div><div class="pal" role="dialog" aria-modal="true" aria-label="Jump to">' +
+        '<div class="pal-in">' + LENS + '<input type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" ' +
+        'placeholder="Jump to a firm, program, view or action" aria-label="Jump to"><kbd>Esc</kbd></div>' +
+        '<div class="pal-list" id="pal-list" role="listbox"></div><div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span></div></div>';
+      document.body.appendChild(pal);
+      var input = pal.querySelector("input");
+      input.addEventListener("input", function () { palSel = 0; palRender(); });
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown") { e.preventDefault(); palMove(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); palMove(-1); }
+        else if (e.key === "Enter") { e.preventDefault(); palRun(palSel); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); palClose(); }
+      });
+      pal.addEventListener("click", function (e) {
+        if (e.target.closest("[data-pal-close]")) { palClose(); return; }
+        var it = e.target.closest(".pal-item"); if (it) palRun(+it.getAttribute("data-i"));
+      });
+      pal.addEventListener("mousemove", function (e) {
+        var it = e.target.closest(".pal-item");
+        if (it && +it.getAttribute("data-i") !== palSel) palMove(+it.getAttribute("data-i") - palSel);
+      });
+    }
+    if (!pal.hidden && pal.classList.contains("open")) return;
+    palLast = document.activeElement;
+    pal.hidden = false; pal.classList.add("open");
+    var inp = pal.querySelector("input"); inp.value = ""; palSel = 0; palRender(); inp.focus();
+    if (animOK) {
+      MO.animate(pal.querySelector(".pal"), { opacity: [0, 1], scale: [0.97, 1], y: [-8, 0] }, { type: "spring", bounce: 0.2, duration: 0.35 });
+      MO.animate(pal.querySelector(".pal-scrim"), { opacity: [0, 1] }, { duration: 0.15 });
+    }
+  }
+  var palLast = null;
+  function palIsOpen() { return !!(pal && !pal.hidden); }
+  function palClose() {
+    if (!palIsOpen()) return;
+    pal.hidden = true; pal.classList.remove("open");
+    if (palLast && palLast.focus && document.body.contains(palLast)) palLast.focus();
+  }
+
   /* ---------- drawer ---------- */
   var drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim"), lastFocus = null;
   function kv(rows) {
@@ -478,10 +955,12 @@
     }).join("") + "</dl>";
   }
   function openDrawer(html) {
-    lastFocus = document.activeElement;
+    var already = !drawer.hidden; // swapping content inside an open drawer: no second slide-in
+    if (!already) lastFocus = document.activeElement;
     drawer.innerHTML = html;
+    drawer.scrollTop = 0;
     drawer.hidden = false; scrim.hidden = false;
-    if (animOK) {
+    if (animOK && !already) {
       MO.animate(drawer, { x: ["100%", "0%"] }, { type: "spring", bounce: 0, duration: 0.38 });
       MO.animate(scrim, { opacity: [0, 1] }, { duration: 0.2 });
     }
@@ -532,12 +1011,32 @@
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-stop]")) return;
     if (e.target === scrim || e.target.closest(".x")) { closeDrawer(); return; }
+    var act = e.target.closest("[data-act]");
+    if (act) { onAct(act.getAttribute("data-act")); return; }
+    var al = e.target.closest("[data-alert]");
+    if (al) markSeen([al.getAttribute("data-alert")]);
+    var day = e.target.closest("[data-day]");
+    if (day) { dayDrawer(day.getAttribute("data-day")); return; }
     var o = e.target.closest("[data-open]");
     if (o && byId[o.getAttribute("data-open")]) { postingDrawer(byId[o.getAttribute("data-open")]); return; }
     var f = e.target.closest("[data-firm]");
     if (f && firmByKey[f.getAttribute("data-firm")]) firmDrawer(firmByKey[f.getAttribute("data-firm")]);
   });
+  function onAct(a) {
+    if (a === "alerts") alertsDrawer();
+    else if (a === "palette") palOpen();
+    else if (a === "mark-read") { markSeen(milestones().map(function (m) { return m.key; })); alertsDrawer(); }
+    else if (a === "desk-off") { store("ift-desk", "off"); alertsDrawer(); }
+    else if (a === "desk-on") {
+      Notification.requestPermission().then(function (r) {
+        if (r === "granted") { store("ift-desk", "on"); saveSet("ift-desk-sent", {}); deskFire(); }
+        alertsDrawer();
+      });
+    }
+  }
   document.addEventListener("keydown", function (e) {
+    if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); palIsOpen() ? palClose() : palOpen(); return; }
+    if (palIsOpen()) { if (e.key === "Escape") palClose(); return; } // otherwise the palette's input handles its keys
     if (e.key === "Escape") { closeDrawer(); return; }
     var tag = (document.activeElement && document.activeElement.tagName) || "";
     if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(tag)) {
@@ -546,13 +1045,13 @@
       setTimeout(function () { var q = document.getElementById("q"); if (q) q.focus(); }, 0);
       return;
     }
-    if ((e.key === "Enter" || e.key === " ") && /ARTICLE|DIV|TR/.test(tag) && document.activeElement.matches("[data-open],[data-firm]")) {
+    if ((e.key === "Enter" || e.key === " ") && /ARTICLE|DIV|TR/.test(tag) && document.activeElement.matches("[data-open],[data-firm],[data-day]")) {
       e.preventDefault(); document.activeElement.click();
     }
   });
 
   /* ---------- router ---------- */
-  var VIEWS = { board: viewBoard, timeline: viewTimeline, targets: viewTargets, needs: viewNeeds, outreach: viewOutreach };
+  var VIEWS = { board: viewBoard, calendar: viewCalendar, timeline: viewTimeline, targets: viewTargets, needs: viewNeeds, outreach: viewOutreach };
   if (PUB) {
     document.querySelectorAll("[data-private]").forEach(function (el) { el.hidden = true; });
     delete VIEWS.targets; delete VIEWS.needs; delete VIEWS.outreach;
@@ -561,6 +1060,7 @@
     var set = function (k, v, hot) { var el = document.querySelector('[data-count="' + k + '"]'); if (el) { el.textContent = v; if (hot) el.classList.add("hot"); } };
     set("board", P.length);
     set("timeline", P.filter(function (p) { return p.window === "open"; }).length + " open");
+    set("calendar", P.filter(function (p) { return !p.hard_bar && p.days_remaining != null && p.days_remaining >= 0 && p.days_remaining <= 30; }).length + " in 30d");
     set("targets", FIRMS.filter(function (f) { return f.cold_email === "yes" || f.cold_email === "maybe" || f.tier === "D"; }).length);
     set("outreach", (D.outreach || []).filter(function (o) { return o.stage === "pending"; }).length);
     var urgent = P.some(function (p) { return !p.hard_bar && isLiveSoon(p, 3); });
@@ -591,7 +1091,13 @@
     store("ift-theme", next); applyTheme(next);
   });
 
+  var palHint = document.getElementById("pal-key");
+  if (palHint && /Mac|iPhone|iPad/.test(navigator.platform || "")) palHint.textContent = "⌘K";
+
   counts();
   window.addEventListener("hashchange", route);
   route();
+  refreshBell();
+  toastsOnLoad();
+  deskFire();
 })();

@@ -205,6 +205,16 @@ shows a lettered tile instead. Logos sit on a light plate in both themes, becaus
 are dark marks that vanish on a dark ground. Four domains in the map are unverified guesses and
 are listed in that file's comment.
 
+**Second pass, 2026-09-30.** Jayden asked again for KokonutUI and bklit-ui to be used. The
+registry was re-read (51 components) and bklit-ui cloned for reference only; still no install,
+for the same reason. Patterns taken this time: KokonutUI's **action-search-bar** became a Ctrl/⌘K
+command palette (views, actions, postings, animated result height); its **smooth-tab** became a
+sliding pill under every segmented control (`.seg[data-seg]`, ease `cubic-bezier(.32,.72,0,1)`);
+bklit's **heatmap** became the Calendar's 26-week deadline-load grid, with its hover-dim-others
+behaviour, a Less→More swatch legend and a staggered cell fade-in. Decorative components
+(particles, beams, glitch and matrix text, shape heroes) were deliberately skipped under §1 and §5.
+The calendar's priority colours are the accent at three strengths, because priority is not a state.
+
 **Usability changes:** a Top picks strip (closing soonest, then best fit), a Cards / List toggle
 for scanning many postings, a detail panel that opens from any card, row, timeline entry or
 Needs Me item, a fit meter replacing the bare score, `/` to search and `Esc` to close, and

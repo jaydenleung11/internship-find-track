@@ -377,6 +377,77 @@ def stamp_assets(directory, version):
         write_atomic(index, out)
 
 
+# --------------------------------------------------------------------------
+# calendar feed
+# --------------------------------------------------------------------------
+
+# Stages where a deadline no longer needs chasing, so it gets no reminder.
+DONE_STAGES = ("Applied", "Interview", "Offer", "Rejected", "Not Eligible")
+
+
+def ics_text(s):
+    s = re.sub(r"[\r\n]+", " ", s or "")
+    return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+
+
+def ics_fold(line):
+    """RFC 5545: lines over 75 octets continue on the next line after a space."""
+    raw = line.encode("utf-8")
+    if len(raw) <= 75:
+        return line
+    parts, cur = [], b""
+    for ch in line:
+        b = ch.encode("utf-8")
+        if len(cur) + len(b) > (75 if not parts else 74):
+            parts.append(cur.decode("utf-8"))
+            cur = b""
+        cur += b
+    parts.append(cur.decode("utf-8"))
+    return "\r\n ".join(parts)
+
+
+def build_ics(postings, stamp):
+    """All-day events for every confirmed deadline, each with reminders 30 and 7 days
+    before; confirmed opening dates get a reminder the day before. Only firm, role, fit and
+    link go in — the same fields the public build already publishes."""
+    ev = []
+    for p in postings:
+        if p.get("hard_bar") or p.get("stage") in DONE_STAGES:
+            continue
+        link = p.get("link") or ""
+        desc = "Fit %s/100. %s" % (p["fit_score"], link)
+        for kind, raw in (("deadline", p.get("deadline")), ("opens", p.get("opens"))):
+            if (raw or "").startswith("~"):
+                continue
+            d = parse_iso(raw)
+            if not d or d < TODAY:
+                continue
+            label = "Due" if kind == "deadline" else "Opens"
+            lines = ["BEGIN:VEVENT", "UID:%s-%s@internship-find-track" % (p["id"], kind),
+                     "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d.strftime("%Y%m%d"),
+                     "DTEND;VALUE=DATE:" + date.fromordinal(d.toordinal() + 1).strftime("%Y%m%d"),
+                     "SUMMARY:" + ics_text("%s: %s — %s" % (label, p["firm"], p["role"])),
+                     "DESCRIPTION:" + ics_text(desc), "TRANSP:TRANSPARENT"]
+            if link:
+                lines.append("URL:" + link)
+            alarms = (("P30D", "in 1 month"), ("P7D", "in 1 week")) if kind == "deadline" else (("P1D", "tomorrow"),)
+            for trig, when in alarms:
+                lines += ["BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-" + trig,
+                          "DESCRIPTION:" + ics_text("%s %s: %s" % (label, when, p["firm"])), "END:VALARM"]
+            lines.append("END:VEVENT")
+            ev += lines
+    cal = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Internship Find & Track//EN",
+           "CALSCALE:GREGORIAN", "X-WR-CALNAME:Internship deadlines"] + ev + ["END:VCALENDAR"]
+    return "\r\n".join(ics_fold(l) for l in cal) + "\r\n"
+
+
+def write_ics(path, postings):
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with io.open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(build_ics(postings, stamp))
+
+
 # Whitelist, not blacklist: a new column never leaks by default.
 PUBLIC_POSTING_FIELDS = (
     "id", "firm", "role", "program", "role_tier", "role_label", "firm_tier", "eligibility_class",
@@ -415,6 +486,7 @@ def build_public(payload):
     for name in ("index.html", "app.js", "styles.css"):
         write_atomic(os.path.join(out, name), io.open(os.path.join(SITE, name), encoding="utf-8").read())
     write_atomic(os.path.join(out, "data.js"), as_script(pub))
+    write_ics(os.path.join(out, "deadlines.ics"), pub["postings"])
     stamp_assets(out, re.sub(r"\D", "", payload["generated_at"])[:14])
     print("built public/ — %d postings, no notes, no work-auth, no firms, no outreach" % len(pub["postings"]))
 
@@ -504,6 +576,7 @@ def main():
         return
     write_atomic(os.path.join(SITE, "data.json"), json.dumps(payload, ensure_ascii=False, indent=1))
     write_atomic(os.path.join(SITE, "data.js"), as_script(payload))
+    write_ics(os.path.join(SITE, "deadlines.ics"), postings)
     stamp_assets(SITE, re.sub(r"\D", "", payload["generated_at"])[:14])
     print("built site/ — %d postings (%d live), %d firms, %d with a public board, %d actions, %d drafts"
           % (len(postings), len(live), len(firms), sum(1 for f in firms.values() if f["board"]),
