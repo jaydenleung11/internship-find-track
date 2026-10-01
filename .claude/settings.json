@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python tools/mail.py *)",
+      "Bash(python tools/upsert_rows.py *)",
+      "Bash(python site/build.py)",
+      "Bash(python site/build.py --public)",
+      "Bash(python site/notify.py)",
+      "Bash(python site/notify.py --mark)",
+      "Bash(python site/digest.py)",
+      "Bash(git status *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push origin main)",
+      "Edit(tracker/**)",
+      "Edit(scans/raw/**)",
+      "Edit(site/logos.json)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git remote *)"
+    ]
+  }
+}

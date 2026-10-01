@@ -362,6 +362,21 @@ script, logs finance postings with the schema and scoring above, writes
 redeploys the site. The dashboard's status
 strip reads `last-scan.json`, so a missed run is visible there.
 
+**Unattended permissions (fixed 2026-09-30).** The 28 Sep run froze on a permission prompt at its
+first Gmail call and blocked every run after it. The scan now uses only pre-approved commands,
+listed in the checked-in `.claude/settings.json`:
+
+- `python tools/mail.py <whoami|search|read|linkedin-jobs> <account> ...`: a wrapper around the
+  Multiple Email Accounts repo's gmail.py that **refuses every other subcommand**, so approving it
+  never approves sending, trashing or labelling. Raw pulls must go to `scans/raw/` (gitignored).
+- `python tools/upsert_rows.py scans/raw/rows.json`: the only way the scan writes the tracker.
+  It backs up the CSV, dedupes on id and firm + role, and checks all 26 fields.
+- `python site/build.py`, `python site/notify.py --mark`, `git add`, `git commit`,
+  `git push origin main`, and Edit access to `tracker/`, `scans/raw/` and `site/logos.json`.
+
+If a future step needs a new command, add the exact shape to `.claude/settings.json` and the task
+prompt together. An unlisted command in an unattended run means a silent stall, not an error.
+
 **Not scheduled yet:** the weekly firm job-board scan (the endpoints in
 `context/research/ats-endpoints.md`) and the weekly digest. Set those up only when Jayden asks.
 
