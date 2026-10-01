@@ -228,6 +228,48 @@ to avoid:
 
 ---
 
+## Tier D — NYC independent advisory boutiques (additions, 2026-09-30)
+
+Added by the boutique scout's first pass. The NYC additions above are almost all sales and trading
+broker-dealers; this table fills the other gap, **small independent M&A, capital-raising and
+restructuring advisors**, where a freshman's email reaches a partner. Each firm was confirmed on its
+own website on 2026-09-30. Discovery leads came from web search and from firm names in a public Wall
+Street Prep article; no Axial, LinkedIn or other aggregator content was used.
+
+| Firm | Access | Note | ATS |
+|---|---|---|---|
+| Cambridge Wilkinson | 5 | Capital raises, M&A advisory and **fund finance**, per its own site; generic contact address published there. Small. Fund finance sits between PE and DCM, two of his tier-2 interests. `[VERIFY: HQ city — the site does not state it; listed as New York in a public directory.]` Cold email: yes. | |
+| Castle Placement | 5 | NYC, 1460 Broadway, per its own site. Independent; raises capital for private companies and **funds** (PE, VC, credit, structured capital) and does M&A. Capital raising is the closest boutique analogue to ECM/DCM work. No internship page. Cold email: yes. | |
+| Coady Diemar Partners | 5 | Independent advisory, founded 2004, per its own site. M&A, strategic and financial advisory, private capital markets, capital raising. Sectors: power, renewables, healthcare, industrials, business services and software. `[VERIFY: HQ city not stated on the homepage; listed as New York in a public directory.]` Cold email: yes. | |
+| Independence Point Advisors | 5 | NYC, **women-owned** independent investment bank, per its own site, operating through its broker-dealer Independence Point Securities. M&A, private capital raises, capital markets advice and **underwriting**, focused on the energy transition. The underwriting line is genuine ECM/DCM exposure at boutique scale. Cold email: yes. | |
+| East Wind Advisors | 5 | Independent investment bank, per its own site. Sectors: education and human capital, media, consumer, business services, healthcare, general industries. `[VERIFY: HQ city — not stated on the site; listed as New York in a public directory.]` Cold email: yes. | |
+| Scura Partners | 5 | Boutique investment bank with offices in **NY and PA**, per its own site; independent, securities through Scura Paley Securities. Capital markets, corporate finance, capital solutions. `[VERIFY: still active — the site was last modified in 2021.]` Cold email: yes, once activity is confirmed. | |
+| Ardea Partners | 4 | Independent strategic advisory, per its own site, with a **financial services advisory** practice alongside M&A and capital markets advisory; also healthcare, industrials and business services. **Has a careers page** (ardeapartners.com/careers). FIG coverage is the best match in this table for his hedge-fund and econometrics background. `[VERIFY: NYC office — not stated on the homepage.]` Cold email: yes. | |
+| Fidus Partners | 4 | Independent middle-market investment bank founded 2005, **HQ New York City** with a Charlotte office, per its own site. M&A advisory, **debt advisory** and capital raising across six sectors. Debt advisory is a direct DCM-adjacent angle. Cold email: yes. | |
+| GLC Advisors & Co. | 4 | Independent, founded 2009, offices in **New York**, Denver, Los Angeles and San Francisco, per its own site. M&A, **restructuring and liability management**, capital markets advisory, across thirteen sectors including financial services and technology. The restructuring boutique on this list. Cold email: maybe — restructuring desks rarely take freshmen, but a credit-analysis angle is plausible. | |
+| Berkery, Noyes & Co. | 3 | Independent, founded 1988, **112 investment bankers**, per its own site. M&A, debt and equity financing and valuation for the information industry, software, education, finance and healthcare. Larger than the rest of this table, but its software and data focus suits a CS double major. `[VERIFY: HQ city not stated on the homepage.]` Cold email: maybe. | |
+
+## Tier B — Elite boutique (additions, 2026-09-30)
+
+| Firm | Access | Note | ATS |
+|---|---|---|---|
+| FT Partners (Financial Technology Partners) | 2 | The only investment bank focused exclusively on **fintech**, per its own careers page: 140+ fintech bankers, 250+ employees, **New York office confirmed**. Its careers page lists **2027 Investment Banking and Equity Research summer analyst roles** (US) — cohort not stated there, almost certainly juniors. The single best fit for his fintech-and-AI interest, but not small. Cold email: maybe, framed around the published ML paper. | |
+
+## Tier H — Search funds and ETA, NYC (additions, 2026-09-30)
+
+Search funds are one- or two-person teams buying a single small business, plus the investors who
+back them. They take unpaid or lightly paid student help for deal sourcing and research, which is
+real buy-side work. **Searchfunder itself stays off limits** (its terms forbid automated access);
+its notification emails are already read by the daily scan. Rows below come from the firms' and
+NYU's own pages.
+
+| Firm | Access | Note | ATS |
+|---|---|---|---|
+| ETA@NYU and the Stern ETA Club | 5 | **His own school.** NYU Stern's Berkley Center runs ETA@NYU (workshops, deal labs, search simulations, investor panels), with a two-day program **"Entrepreneurship Through Acquisition: A Proven Path to Ownership" at Stern on October 16–17**. The Stern ETA Club (MBA) connects students with search investors; club address seta@stern.nyu.edu, per its Campus Groups page. The warmest door into NYC searchers. `[VERIFY: whether undergraduates may join the club or attend the October program, and its cost.]` Cold email: yes. | |
+| Liberty Search Ventures (Liberty Partners) | 4 | NYC search fund investor, part of Liberty Partners, per its own site. Typically holds 5–10% of a traditional search's capital, invests $0.5M–$1.5M per deal, sits on portfolio boards; focus on healthcare, B2B services and **financial services**. An investor sees dozens of searches, so one email reaches many deals. Cold email: yes. | |
+| Endurance Search Partners | 4 | Search fund investor and community connecting searchers with investors and lenders, per its own site. `[VERIFY: HQ — New York per a third-party directory, not stated on the site.]` Cold email: yes. | |
+| ETA Equity | 3 | Search fund investors; its site says a co-founder has invested in **over 90 search funds** and 30+ search-acquired businesses. `[VERIFY: location — not stated on the homepage.]` Cold email: maybe — the value is introductions to active searchers. | |
+
 ## Source notes
 
 Primary sources used in this pass, all public and none behind a login:

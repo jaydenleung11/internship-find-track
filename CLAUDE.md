@@ -377,6 +377,19 @@ listed in the checked-in `.claude/settings.json`:
 If a future step needs a new command, add the exact shape to `.claude/settings.json` and the task
 prompt together. An unlisted command in an unattended run means a silent stall, not an error.
 
+**Weekly boutique scout: created 2026-09-30, at Jayden's request.** Scheduled task `boutique-scout`,
+Mondays about 09:14. It grows the Cold Email Targets list with small firms where a freshman's email
+reaches a decision-maker: NYC independent advisory boutiques first, then NYC search funds and
+search-fund investors, then a few middle-market or elite boutiques with a clear fit. Up to 8 firms
+confirmed per run, each on its own website, written into `context/research/tier-d-f-firms.md`. Its
+work queue is `context/research/scout-leads.md`. It never contacts anyone. Searchfunder, Axial and
+the other aggregators stay off limits. The first pass (2026-09-30, done by hand) added 15 firms; 19
+leads are queued.
+
+**Routine approvals are stored per routine, not read from `.claude/settings.json`.** The app keeps
+"Always allow" choices made during a run and reapplies them to later runs. So the first run of any
+new routine must be watched once, with "Always allow" chosen at each prompt.
+
 **Not scheduled yet:** the weekly firm job-board scan (the endpoints in
 `context/research/ats-endpoints.md`) and the weekly digest. Set those up only when Jayden asks.
 

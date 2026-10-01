@@ -14,7 +14,8 @@
       "Bash(git push origin main)",
       "Edit(tracker/**)",
       "Edit(scans/raw/**)",
-      "Edit(site/logos.json)"
+      "Edit(site/logos.json)",
+      "Edit(context/research/**)"
     ],
     "deny": [
       "Bash(git push --force*)",
