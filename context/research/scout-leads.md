@@ -12,16 +12,6 @@ Wall Street Oasis, Simplify, Y Combinator, Wellfound, Searchfunder or Axial.
 
 ## Queue — NYC independent advisory (from the 2026-09-30 discovery pass)
 
-- [ ] Sonenshine Partners
-- [ ] LSH Partners
-- [ ] Wells Hill Partners
-- [ ] Capstack Partners
-- [ ] MidCap Advisors
-- [ ] Berenson & Company
-- [ ] Financo
-- [ ] PALAZZO Investment Bankers
-- [ ] BrightTower
-- [ ] MMG Advisors
 - [ ] Ansonia Partners
 - [ ] Young & Partners
 - [ ] Ferghana Partners
@@ -40,3 +30,6 @@ Wall Street Oasis, Simplify, Y Combinator, Wellfound, Searchfunder or Axial.
 
 - [x] 2026-09-30 — added: Cambridge Wilkinson, Castle Placement, Coady Diemar Partners, Independence Point Advisors, East Wind Advisors, Scura Partners, Ardea Partners, Fidus Partners, GLC Advisors, Berkery Noyes, FT Partners, ETA@NYU / Stern ETA Club, Liberty Search Ventures, Endurance Search Partners, ETA Equity
 - [x] 2026-09-30 — rejected: 3V Capital Partners (founder joined Houlihan Lokey in September 2026; firm effectively inactive)
+- [x] 2026-10-01 — added: LSH Partners, MidCap Advisors, PALAZZO Investment Bankers, Berenson & Company, Sonenshine Partners, Wells Hill Partners, MMG Advisors, BrightTower
+- [x] 2026-10-01 — rejected: Financo (financo.com now redirects to a Raymond James acquisition page; acquired, no longer independent)
+- [x] 2026-10-01 — rejected: Capstack Partners (real estate credit/advisory; its own site states no office city and shows only a placeholder contact address, so NYC presence could not be confirmed. Re-add only if Jayden confirms a NYC office)
