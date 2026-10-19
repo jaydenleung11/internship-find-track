@@ -417,11 +417,12 @@ Open `site/index.html` directly, or use the `internship-dashboard` entry in
 and as the last step of every scan.** `data.json`, `data.js` and `public/` are build output and
 gitignored — never hand-edit them.
 
-Six views, built to `context/design-system.md`:
+Seven views, built to `context/design-system.md`:
 
 | View | What it answers |
 |---|---|
 | Board | Every posting, scored, grouped by role tier. Faceted sidebar with counts, five quick chips, search, sort. |
+| LinkedIn postings | Every live row with `source=LinkedIn`, grouped by the date it was logged, newest first, each card linking to its LinkedIn posting. Chips for NYC, Toronto, S&T and added this week. Added 2026-10-19 at Jayden's request. |
 | Calendar | Month grid or agenda of every confirmed deadline and opening date, coloured by priority, plus a 26-week deadline-load heatmap. Opens on next month in a month's last 5 days. |
 | Program timeline | Open / typically-opens / closed per program, grouped by firm tier, legend first. |
 | Cold email targets | All 200+ firms from `firm-tiers.md` and `research/tier-d-f-firms.md`, ranked by access. |

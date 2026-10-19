@@ -360,6 +360,46 @@
       '</div><div class="sub">' + esc(sub) + "</div></div>";
   }
 
+  /* ---------- LINKEDIN POSTINGS ---------- */
+  // Every tracker row that came from a LinkedIn job alert, newest batch first, each linked to its posting.
+  var lstate = { f: "all" };
+  var LI_FILTERS = [
+    ["all", "All", function () { return true; }],
+    ["nyc", "New York", function (p) { return p.location_tier === "tier1_nyc"; }],
+    ["toronto", "Toronto", function (p) { return p.location_tier === "tier1_toronto"; }],
+    ["trading", "Sales & trading", function (p) { return p.role_tier === "s_and_t"; }],
+    ["week", "Added this week", function (p) { return p.new_this_week; }],
+  ];
+  function viewLinkedIn(anim) {
+    var all = P.filter(function (p) { return p.source === "LinkedIn" && !p.hard_bar; });
+    var test = (LI_FILTERS.filter(function (f) { return f[0] === lstate.f; })[0] || LI_FILTERS[0])[2];
+    var rows = all.filter(test);
+    var byDate = {};
+    rows.forEach(function (p) { (byDate[p.first_seen] = byDate[p.first_seen] || []).push(p); });
+    var dates = Object.keys(byDate).sort().reverse();
+    var body = dates.map(function (d) {
+      var g = byDate[d].sort(function (a, b) { return b.fit_score - a.fit_score; });
+      var dt = isoDay(d);
+      return '<section class="group"><h2>Logged ' + esc(dt ? fmtDate(dt, { weekday: "short", month: "short", day: "numeric" }) : d) +
+        '<span class="n">' + g.length + '</span></h2><div class="cards">' +
+        g.map(function (p) { return card(p).replace("View posting ↗", "Open on LinkedIn ↗"); }).join("") + "</div></section>";
+    }).join("");
+    var linked = all.filter(function (p) { return p.link; }).length;
+    main.innerHTML = '<div class="view-head"><h1>LinkedIn postings</h1><p>Roles logged from your LinkedIn job alerts, newest first. Each card links to the posting.</p></div>' +
+      fresh() + '<div class="toolbar"><div class="chips">' + LI_FILTERS.map(function (f) {
+        var n = all.filter(f[2]).length;
+        return '<button type="button" class="chip" data-li="' + f[0] + '" aria-pressed="' + (lstate.f === f[0]) + '">' + esc(f[1]) +
+          '<span class="n">' + n + "</span></button>";
+      }).join("") + "</div></div>" +
+      '<p class="limits">' + plural(all.length, "LinkedIn posting") + " · " + linked + " with a link · showing " + rows.length +
+      ". Alerts rarely state a deadline or class year, so check each posting before applying.</p>" +
+      (body || '<p class="empty">No LinkedIn postings match.</p>');
+    if (anim) enter(".card", anim === "fast");
+    main.querySelectorAll("[data-li]").forEach(function (el) {
+      el.addEventListener("click", function () { lstate.f = el.getAttribute("data-li"); viewLinkedIn("fast"); });
+    });
+  }
+
   /* ---------- TIMELINE ---------- */
   var WIN_ORDER = { open: 0, upcoming: 1, estimate: 2, unknown: 3, closed: 4 };
   var WIN_CLASS = { open: "open", upcoming: "", estimate: "", unknown: "", closed: "closed" };
@@ -842,7 +882,7 @@
   var pal = null, palSel = 0, palItems = [];
   function palCommands() {
     var c = [];
-    [["board", "Board"], ["calendar", "Calendar"], ["timeline", "Program timeline"], ["targets", "Cold email targets"],
+    [["board", "Board"], ["linkedin", "LinkedIn postings"], ["calendar", "Calendar"], ["timeline", "Program timeline"], ["targets", "Cold email targets"],
      ["outreach", "Drafts pipeline"], ["needs", "Needs me"]].forEach(function (v) {
       if (VIEWS[v[0]]) c.push({ group: "Go to", label: v[1], run: function () { location.hash = "#" + v[0]; } });
     });
@@ -1051,7 +1091,7 @@
   });
 
   /* ---------- router ---------- */
-  var VIEWS = { board: viewBoard, calendar: viewCalendar, timeline: viewTimeline, targets: viewTargets, needs: viewNeeds, outreach: viewOutreach };
+  var VIEWS = { board: viewBoard, linkedin: viewLinkedIn, calendar: viewCalendar, timeline: viewTimeline, targets: viewTargets, needs: viewNeeds, outreach: viewOutreach };
   if (PUB) {
     document.querySelectorAll("[data-private]").forEach(function (el) { el.hidden = true; });
     delete VIEWS.targets; delete VIEWS.needs; delete VIEWS.outreach;
@@ -1060,6 +1100,7 @@
     var set = function (k, v, hot) { var el = document.querySelector('[data-count="' + k + '"]'); if (el) { el.textContent = v; if (hot) el.classList.add("hot"); } };
     set("board", P.length);
     set("timeline", P.filter(function (p) { return p.window === "open"; }).length + " open");
+    set("linkedin", P.filter(function (p) { return p.source === "LinkedIn" && !p.hard_bar; }).length);
     set("calendar", P.filter(function (p) { return !p.hard_bar && p.days_remaining != null && p.days_remaining >= 0 && p.days_remaining <= 30; }).length + " in 30d");
     set("targets", FIRMS.filter(function (f) { return f.cold_email === "yes" || f.cold_email === "maybe" || f.tier === "D"; }).length);
     set("outreach", (D.outreach || []).filter(function (o) { return o.stage === "pending"; }).length);
