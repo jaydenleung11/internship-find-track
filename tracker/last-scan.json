@@ -1,9 +1,9 @@
 {
- "finished_at": "2026-10-30T20:45:00-04:00",
- "linkedin_alerts": 50,
- "handshake_threads": 59,
- "added": 66,
- "updated": 14,
- "errors": [],
- "note": "Window 21 days (since 2026-10-10). LinkedIn: the pull hit its 50-email cap and reached back only to 22 Oct, so alerts from about 19-21 Oct may be unread (the 19 Oct manual pull covered the days before); 180 unique jobs, 0 unparsed, 33 finance roles logged. Handshake: 59 threads, 17 read in full (3 saved-search digests, 3 recruiter messages, 1 weekly round-up, single alerts); 32 roles logged. Searchfunder: 40 emails, 4 job posts read, 1 logged (Salomon Partners, remote); Rembrandt North (January 2027 part-time, remote not stated), Route Two and CapitalPad (full-time) skipped. Skipped as non-finance or out of term: Winter/Fall co-ops, 12-16 month co-ops, tech, ops, tax, compliance, Wall Street Oasis listings. No row older than 60 days."
+ "finished_at": "2026-11-10T09:00:00-05:00",
+ "linkedin_alerts": 0,
+ "handshake_threads": 27,
+ "added": 18,
+ "updated": 7,
+ "errors": ["LinkedIn NOT scanned: professional account token expired or revoked (invalid_grant), retried once. Jayden must re-run gmail.py auth professional in the Multiple Email Accounts repo."],
+ "note": "Window 12 days. LinkedIn: zero emails read (token expired), so LinkedIn alerts since 30 Oct are unread; next scan should use a window back to 2026-10-30. Handshake: 27 threads, 4 read in full (weekly round-up, saved-search digest, two singles); the rest triaged from subject lines. Searchfunder: 21 emails, none carried a new in-scope finance internship (Rembrandt North and Route Two already skipped; Head of Ops and other posts not finance). Skipped: full-time roles, Spring co-ops, data/legal/real-estate roles, promos."
 }
