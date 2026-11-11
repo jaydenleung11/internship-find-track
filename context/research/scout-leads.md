@@ -12,19 +12,20 @@ Wall Street Oasis, Simplify, Y Combinator, Wellfound, Searchfunder or Axial.
 
 ## Queue — NYC independent advisory (from the 2026-10-14 discovery pass)
 
-- [ ] CSG Partners
-- [ ] Violy & Company
-- [ ] Rivington Capital Advisors
-- [ ] McNicoll, Lewis & Vlak
-- [ ] MediaTech Capital Partners
-- [ ] KLR Group
-- [ ] Foros (may be too large to count as a boutique)
+(empty — all worked 2026-11-09; see Done)
 
 ## Queue — search funds and ETA
 
-- [ ] Hunter Search Capital (checked 2026-10-14, not resolved: backs 100+ searchers since 2010, but its site states no office city and now carries Fillmore LP branding; one operating partner is in the NYC area. Confirm HQ and the Fillmore relationship before adding)
+(empty)
 
 ## Done
+
+- [x] 2026-11-09 — added: Violy & Company, CSG Partners, Foros
+- [x] 2026-11-09 — rejected: Rivington Capital Advisors (now Rivington Holdings, oil and gas only; its site states no New York office and a directory places it in Houston)
+- [x] 2026-11-09 — rejected: McNicoll, Lewis & Vlak (FINRA BrokerCheck shows "previously registered, not currently registered"; no live site found)
+- [x] 2026-11-09 — rejected: MediaTech Capital Partners (no own website found; mediatechcapital.com does not resolve. Re-add only if a live site turns up)
+- [x] 2026-11-09 — rejected: KLR Group (no own website found; energy-focused, Houston and New York per third-party pages only)
+- [x] 2026-11-09 — rejected: Hunter Search Capital (its own site says based in Seattle, WA; no NYC base)
 
 - [x] 2026-09-30 — added: Cambridge Wilkinson, Castle Placement, Coady Diemar Partners, Independence Point Advisors, East Wind Advisors, Scura Partners, Ardea Partners, Fidus Partners, GLC Advisors, Berkery Noyes, FT Partners, ETA@NYU / Stern ETA Club, Liberty Search Ventures, Endurance Search Partners, ETA Equity
 - [x] 2026-09-30 — rejected: 3V Capital Partners (founder joined Houlihan Lokey in September 2026; firm effectively inactive)
