@@ -1,9 +1,9 @@
 {
- "finished_at": "2026-11-10T09:00:00-05:00",
- "linkedin_alerts": 0,
- "handshake_threads": 27,
- "added": 18,
- "updated": 7,
- "errors": ["LinkedIn NOT scanned: professional account token expired or revoked (invalid_grant), retried once. Jayden must re-run gmail.py auth professional in the Multiple Email Accounts repo."],
- "note": "Window 12 days. LinkedIn: zero emails read (token expired), so LinkedIn alerts since 30 Oct are unread; next scan should use a window back to 2026-10-30. Handshake: 27 threads, 4 read in full (weekly round-up, saved-search digest, two singles); the rest triaged from subject lines. Searchfunder: 21 emails, none carried a new in-scope finance internship (Rembrandt North and Route Two already skipped; Head of Ops and other posts not finance). Skipped: full-time roles, Spring co-ops, data/legal/real-estate roles, promos."
+ "finished_at": "2026-11-17T18:30:00-05:00",
+ "linkedin_alerts": 94,
+ "handshake_threads": 0,
+ "added": 38,
+ "updated": 24,
+ "errors": ["Handshake and Searchfunder NOT scanned: stern account token expired or revoked (invalid_grant), retried once. Jayden must re-run gmail.py auth stern in the Multiple Email Accounts repo. Handshake mail since 2026-11-10 is unread by the scan; next scan should use a window back to 2026-11-10."],
+ "note": "LinkedIn window 19 days (back to 2026-10-30, covering the 10 Nov token outage). The default 50-email cap truncated the first pull, so it was re-run with --max 150: 94 alert emails, 334 unique postings, 38 finance roles logged, 24 re-seen rows bumped. Unread pull: 5 alert emails, 18 postings, 1 finance row (Man Group, fit 68), 0 high-value picks. Skipped: engineering/data/ML, corporate FP&A at non-financial firms, Winter co-ops and 12-16 month co-ops, MBA-only programs, Wall Street Oasis listings, low-quality remote 'corporate finance & risk' postings."
 }

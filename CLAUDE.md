@@ -377,6 +377,16 @@ listed in the checked-in `.claude/settings.json`:
 If a future step needs a new command, add the exact shape to `.claude/settings.json` and the task
 prompt together. An unlisted command in an unattended run means a silent stall, not an error.
 
+**High-value unread LinkedIn alerts: added 2026-11-16, at Jayden's request.** The daily scan makes a
+second pull, `linkedin-jobs professional --days 7 --max 100 --query is:unread`, covering the last 7
+days of alerts he has not opened (the scan never marks mail read). Those postings go through the
+normal scoring and logging, then section 3b of the task picks the top 5 that are High priority by
+this file's own rule (fit 75+ or `freshman_eligible`; or Medium with a confirmed deadline inside 7
+days), skipping any already listed in `tracker/highlights.json`. They lead the daily summary and,
+when there is at least one, trigger one push notification. `tracker/highlights.json` is
+`{"<row id>": "YYYY-MM-DD"}` and exists only so a posting is pointed out once. If the professional
+token has expired the summary says "unread LinkedIn alerts NOT checked", never "nothing stands out".
+
 **Weekly boutique scout: created 2026-09-30, at Jayden's request.** Scheduled task `boutique-scout`,
 Mondays about 09:14. It grows the Cold Email Targets list with small firms where a freshman's email
 reaches a decision-maker: NYC independent advisory boutiques first, then NYC search funds and
