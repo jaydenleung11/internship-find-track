@@ -10,15 +10,30 @@ Discovery sources allowed: web search results, and firms' own websites. Lead nam
 public editorial lists (as a name only). **Never** fetch or use content from LinkedIn, Handshake,
 Wall Street Oasis, Simplify, Y Combinator, Wellfound, Searchfunder or Axial.
 
-## Queue — NYC independent advisory (from the 2026-10-14 discovery pass)
+## Queue — NYC independent advisory (from the 2026-11-19 discovery pass)
 
-(empty — all worked 2026-11-09; see Done)
+Names from web search and a public Wall Street Prep boutique list (names only). Oldest first.
+
+- [ ] Akin Bay Company — akinbay.com; independent middle-market IB, but its homepage says only "U.S. based" and /contact is a 404. Needs a NYC address from its own site before adding.
+- [ ] Pickwick Capital Partners — pickwickcapitalpartners.com; 100+ bankers, fund placement and broker-dealer platform; no address on homepage and /contact is a 404. Find its location page.
+- [ ] TAP Advisors — tapadvisors.com; independent, since 2009, 40+ professionals, telecom/digital infrastructure and financial services; no address on homepage and /contact is a 404.
+- [ ] DH Capital — dhcapital.com
+- [ ] Javelin Capital — jav-cap.com
+- [ ] SSG Capital Advisors — ssgca.com (special situations; confirm a NYC office)
+- [ ] Carriage Hill — carriagehill.com
+- [ ] Parcrest Partners — parcrest.com
+- [ ] Scott-Macon Group — scott-macon.com
 
 ## Queue — search funds and ETA
 
 (empty)
 
 ## Done
+
+- [x] 2026-11-19 — added: Westwood Capital, Cypress Associates, Harney Capital, Brock Capital Group, Edgemont Partners
+- [x] 2026-11-19 — rejected: Spurrier Capital Partners (spurriercp.com and www.spurriercp.com do not resolve; re-add only if a live site turns up)
+- [x] 2026-11-19 — rejected: Goodrich Capital (goodcap.com is now GoodCap Pharmaceuticals; no live firm site found)
+- [x] 2026-11-19 — rejected: Hovde Group (its own contact page lists Inverness IL, Atlanta, Charlotte, McLean, Nashville and Toledo; no NYC office. Financial-services-only IB, so worth revisiting if a NYC office opens)
 
 - [x] 2026-11-09 — added: Violy & Company, CSG Partners, Foros
 - [x] 2026-11-09 — rejected: Rivington Capital Advisors (now Rivington Holdings, oil and gas only; its site states no New York office and a directory places it in Houston)
