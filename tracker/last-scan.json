@@ -1,9 +1,15 @@
 {
- "finished_at": "2026-11-17T18:30:00-05:00",
- "linkedin_alerts": 94,
+ "finished_at": "2026-12-07T12:55:22-05:00",
+ "linkedin_alerts": 0,
  "handshake_threads": 0,
- "added": 38,
- "updated": 24,
- "errors": ["Handshake and Searchfunder NOT scanned: stern account token expired or revoked (invalid_grant), retried once. Jayden must re-run gmail.py auth stern in the Multiple Email Accounts repo. Handshake mail since 2026-11-10 is unread by the scan; next scan should use a window back to 2026-11-10."],
- "note": "LinkedIn window 19 days (back to 2026-10-30, covering the 10 Nov token outage). The default 50-email cap truncated the first pull, so it was re-run with --max 150: 94 alert emails, 334 unique postings, 38 finance roles logged, 24 re-seen rows bumped. Unread pull: 5 alert emails, 18 postings, 1 finance row (Man Group, fit 68), 0 high-value picks. Skipped: engineering/data/ML, corporate FP&A at non-financial firms, Winter co-ops and 12-16 month co-ops, MBA-only programs, Wall Street Oasis listings, low-quality remote 'corporate finance & risk' postings."
+ "added": 0,
+ "updated": 0,
+ "errors": [
+  "ZERO EMAILS READ. professional token revoked or expired (invalid_grant), retried once: LinkedIn alerts and unread LinkedIn alerts NOT checked. Jayden must re-run gmail.py auth professional in the Multiple Email Accounts repo.",
+  "stern token still revoked or expired (invalid_grant), retried once: Handshake and Searchfunder NOT scanned. Jayden must re-run gmail.py auth stern.",
+  "Next scan must NOT use this finished_at as its window start: LinkedIn mail is unscanned since 2026-11-17 and Handshake/Searchfunder since 2026-11-10. Use linkedin_scanned_through and handshake_scanned_through below."
+ ],
+ "linkedin_scanned_through": "2026-11-17T18:30:00-05:00",
+ "handshake_scanned_through": "2026-11-10",
+ "note": "No tracker rows changed. 98 rows have last_checked older than 60 days (before 2026-10-08)."
 }
